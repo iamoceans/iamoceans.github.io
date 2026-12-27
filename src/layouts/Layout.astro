@@ -1,0 +1,249 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Ocean 的个人主页：专注实时数仓、数据管道优化与 AI 辅助工程实践。',
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : path);
+const ogImage = Astro.site
+  ? new URL(withBase('/og-cover.jpg'), Astro.site).toString()
+  : withBase('/og-cover.jpg');
+---
+
+<!doctype html>
+<html lang="zh-CN" data-palette="hf">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var dark = saved
+            ? saved === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen">
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <main id="main" class="home-main">
+      <slot />
+    </main>
+
+    <nav class="glass-pill bottom-tabs" aria-label="页面导航">
+      <a href="#profile" data-nav-target="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span>名片</span>
+      </a>
+      <a href="#stack" data-nav-target="stack">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+        <span>技术栈</span>
+      </a>
+      <a href="#works" data-nav-target="works">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </svg>
+        <span>作品</span>
+      </a>
+      <a href="#now" data-nav-target="now">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </svg>
+        <span>聚焦</span>
+      </a>
+    </nav>
+
+    <script>
+      const rootEl = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+
+      const syncTheme = () => {
+        if (!themeToggle) return;
+        const dark = rootEl.dataset.theme === 'dark';
+        themeToggle.setAttribute('aria-pressed', String(dark));
+        themeToggle.setAttribute('aria-label', dark ? '切换到浅色外观' : '切换到深色外观');
+      };
+
+      themeToggle?.addEventListener('click', () => {
+        const next = rootEl.dataset.theme === 'dark' ? 'light' : 'dark';
+        rootEl.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch (error) {
+          // Storage unavailable: theme still applies for this page.
+        }
+        syncTheme();
+      });
+      syncTheme();
+
+      const navLinks = Array.from(document.querySelectorAll('[data-nav-target]'));
+      const setActive = (id) => {
+        navLinks.forEach((link) => {
+          if (id && link.getAttribute('data-nav-target') === id) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      };
+
+      const isDesktop = () => window.matchMedia('(min-width: 961px)').matches;
+      const observedSections = ['profile', 'stack', 'works', 'now']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      setActive(isDesktop() ? 'stack' : 'profile');
+
+      if ('IntersectionObserver' in window && observedSections.length) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              if (entry.target.id === 'profile' && isDesktop()) return;
+              setActive(entry.target.id);
+            });
+          },
+          { rootMargin: '-20% 0px -65% 0px', threshold: 0 }
+        );
+        observedSections.forEach((section) => observer.observe(section));
+      }
+
+      navLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          setActive(link.getAttribute('data-nav-target'));
+        });
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    inset-inline-start: 8px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    color: var(--text);
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: var(--glass-shadow);
+    transform: translateY(-200%);
+    transition: transform .2s var(--ease);
+  }
+
+  .skip-link:focus-visible {
+    transform: none;
+  }
+
+  .glass-pill {
+    pointer-events: auto;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: saturate(200%) blur(26px);
+    backdrop-filter: saturate(200%) blur(26px);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
+    border-radius: var(--r-pill);
+  }
+
+  .home-main {
+    min-height: 100vh;
+    min-height: 100svh;
+    background: var(--bg-alt);
+  }
+
+  :global([data-theme="dark"]) .home-main {
+    background: var(--bg);
+  }
+
+  .bottom-tabs {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .bottom-tabs {
+      position: fixed;
+      inset-inline: 12px;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 56px;
+      padding: 6px;
+    }
+
+    .bottom-tabs a {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 44px;
+      border-radius: var(--r-pill);
+      color: var(--text-2);
+      font-size: .6875rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color .2s var(--ease), color .2s var(--ease);
+    }
+
+    .bottom-tabs a svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .bottom-tabs a[aria-current="location"] {
+      background: var(--accent-soft, var(--blue-soft));
+      color: var(--accent-ink, var(--blue));
+    }
+
+    .home-main {
+      padding-block-end: calc(84px + env(safe-area-inset-bottom));
+    }
+  }
+</style>

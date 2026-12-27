@@ -1,0 +1,132 @@
+---
+// 右侧技术栈与工程能力区
+import { skillGroups } from '../data/profile';
+---
+
+<section id="stack" class="workspace-section">
+  <header class="section-head">
+    <p class="section-eyebrow">STACK / 01</p>
+    <h2 class="section-title">技术栈与工程能力</h2>
+    <p class="section-lead">覆盖大数据平台建设与轻量全栈工具开发两大方向。</p>
+  </header>
+
+  <div class="stack-grid">
+    {skillGroups.map((group) => (
+      <article class="stack-card">
+        <h3 class="stack-title">{group.title}</h3>
+        <p class="stack-scope">{group.scope}</p>
+        <ul class="stack-list" aria-label={`${group.title}相关技术`}>
+          {group.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .workspace-section {
+    scroll-margin-top: 24px;
+  }
+
+  .section-head {
+    margin-block-end: 20px;
+  }
+
+  .section-eyebrow {
+    margin: 0 0 6px;
+    font-family: var(--font-mono);
+    font-size: .71875rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    color: var(--accent-ink, var(--blue));
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: clamp(24px, 2.8vw, 32px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.03em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .section-lead {
+    margin: 8px 0 0;
+    font-size: .9375rem;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .stack-card {
+    display: flex;
+    flex-direction: column;
+    padding: 22px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    border: 1px solid var(--sep);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, .03), 0 8px 24px rgba(17, 24, 39, .04);
+  }
+
+  :global([data-theme="dark"]) .stack-card {
+    box-shadow: var(--card-shadow);
+  }
+
+  .stack-title {
+    margin: 0 0 8px;
+    font-size: 1.125rem;
+    font-weight: 650;
+    letter-spacing: -.015em;
+    color: var(--text);
+  }
+
+  .stack-scope {
+    margin: 0 0 18px;
+    font-size: .90625rem;
+    line-height: 1.6;
+    color: var(--text-2);
+    text-wrap: pretty;
+    flex: 1;
+  }
+
+  .stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stack-list li {
+    padding: 6px 12px;
+    border-radius: var(--r-pill);
+    background: var(--bg-alt);
+    border: 1px solid var(--sep);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: .78125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  @media (max-width: 680px) {
+    .stack-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .stack-card {
+      padding: 20px;
+    }
+  }
+</style>

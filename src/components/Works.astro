@@ -1,0 +1,376 @@
+---
+// 右侧作品展示区
+import { works } from '../data/profile';
+
+const icons: Record<string, string> = {
+  gauge: '<path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+};
+---
+
+<section id="works" class="workspace-section">
+  <header class="section-head">
+    <div class="section-head-main">
+      <p class="section-eyebrow">WORKS / 02</p>
+      <h2 class="section-title">作品</h2>
+      <p class="section-lead">把工作与日常中的真实痛点，用代码和 AI 做成趁手的效率插件与开源工具。</p>
+    </div>
+    <span class="section-count">
+      {works.length} {works.length === 1 ? 'Project' : 'Projects'}
+    </span>
+  </header>
+
+  <div class:list={['works-grid', { 'works-grid--single': works.length === 1 }]}>
+    {works.map((work) => {
+      const isExternal = work.href.startsWith('http');
+      return (
+        <a
+          class="work-card"
+          href={work.href}
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener noreferrer' : undefined}
+          aria-label={`${work.cta}：${work.title}`}
+        >
+          <div class="work-top">
+            <span class="work-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                set:html={icons[work.icon]}
+              />
+            </span>
+            <div class="work-badges">
+              {work.meta && <span class="work-meta">{work.meta}</span>}
+              <span class="work-type">{work.category}</span>
+            </div>
+          </div>
+
+          <h3 class="work-title">{work.title}</h3>
+          <p class="work-desc">{work.description}</p>
+
+          <ul class="work-highlights">
+            {work.highlights.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+
+          <ul class="work-tags" aria-label="技术栈">
+            {work.tech.map((tech) => (
+              <li>{tech}</li>
+            ))}
+          </ul>
+
+          <div class="work-foot">
+            {work.repoLabel && (
+              <span class="work-repo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                </svg>
+                <span>github.com/{work.repoLabel}</span>
+              </span>
+            )}
+            <span class="work-cta">
+              {work.cta}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17L17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </span>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .workspace-section {
+    scroll-margin-top: 24px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-block-end: 20px;
+  }
+
+  .section-head-main {
+    min-width: 0;
+  }
+
+  .section-eyebrow {
+    margin: 0 0 6px;
+    font-family: var(--font-mono);
+    font-size: .71875rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    color: var(--accent-ink, var(--blue));
+  }
+
+  .section-title {
+    margin: 0;
+    font-size: clamp(24px, 2.8vw, 32px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.03em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .section-lead {
+    margin: 8px 0 0;
+    font-size: .9375rem;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+
+  .section-count {
+    flex: none;
+    padding: 5px 12px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    border: 1px solid var(--sep);
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    font-weight: 600;
+    direction: ltr;
+    unicode-bidi: isolate;
+    white-space: nowrap;
+  }
+
+  .works-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .works-grid--single {
+    grid-template-columns: 1fr;
+  }
+
+  .work-card {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    border: 1px solid var(--sep);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, .03), 0 8px 24px rgba(17, 24, 39, .04);
+    color: inherit;
+    text-decoration: none;
+    transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s var(--ease);
+  }
+
+  .work-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--sep-strong);
+    box-shadow: 0 4px 14px rgba(17, 24, 39, .06), 0 18px 36px rgba(17, 24, 39, .07);
+  }
+
+  :global([data-theme="dark"]) .work-card {
+    box-shadow: var(--card-shadow);
+  }
+
+  .work-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-end: 16px;
+  }
+
+  .work-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-md);
+    background: var(--accent-soft, var(--blue-soft));
+    color: var(--accent-ink, var(--blue));
+  }
+
+  .work-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .work-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .work-meta {
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    background: var(--accent-soft, var(--blue-soft));
+    color: var(--accent-ink, var(--blue));
+    font-family: var(--font-mono);
+    font-size: .71875rem;
+    font-weight: 600;
+    direction: ltr;
+    unicode-bidi: isolate;
+    white-space: nowrap;
+  }
+
+  .work-type {
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    background: var(--bg-alt);
+    border: 1px solid var(--sep);
+    color: var(--text-2);
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .work-title {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -.02em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .work-desc {
+    margin: 0 0 14px;
+    color: var(--text-2);
+    font-size: .9375rem;
+    line-height: 1.6;
+  }
+
+  .work-highlights {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    flex: 1;
+  }
+
+  .work-highlights li {
+    position: relative;
+    padding-inline-start: 15px;
+    color: var(--text-2);
+    font-size: .875rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .work-highlights li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: .62em;
+    width: 5px;
+    height: 5px;
+    border-radius: var(--r-pill);
+    background: var(--accent-2, var(--blue));
+  }
+
+  .work-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .work-tags li {
+    padding: 5px 11px;
+    border-radius: var(--r-pill);
+    background: var(--bg-alt);
+    border: 1px solid var(--sep);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.3;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .work-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-block-start: auto;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--sep);
+  }
+
+  .work-repo {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: .78125rem;
+    direction: ltr;
+    unicode-bidi: isolate;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .work-repo svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+  }
+
+  .work-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent-ink, var(--blue));
+    font-size: .875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .work-cta svg {
+    width: 15px;
+    height: 15px;
+    transition: transform .2s var(--ease);
+  }
+
+  .work-card:hover .work-cta svg {
+    transform: translate(2px, -2px);
+  }
+
+  @media (max-width: 680px) {
+    .section-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .works-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .work-card {
+      padding: 20px;
+    }
+
+    .work-top {
+      align-items: flex-start;
+    }
+  }
+</style>
