@@ -19,6 +19,7 @@ const toAbsolute = (path: string) =>
 const ogImage = toAbsolute('/og-cover.jpg');
 const zhUrl = toAbsolute('/');
 const enUrl = toAbsolute('/en/');
+const canonicalUrl = lang === 'en' ? enUrl : zhUrl;
 
 const tabIcons: Record<string, string> = {
   profile: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />',
@@ -36,12 +37,13 @@ const tabIcons: Record<string, string> = {
     <meta name="description" content={meta.description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)" />
+    <meta id="theme-color-meta" name="theme-color" content="#ffffff" />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="x-default" href={zhUrl} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content={meta.ogLocale} />
     <meta property="og:title" content={meta.title} />
     <meta property="og:description" content={meta.description} />
@@ -64,6 +66,10 @@ const tabIcons: Record<string, string> = {
             ? saved === 'dark'
             : window.matchMedia('(prefers-color-scheme: dark)').matches;
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          var themeMeta = document.getElementById('theme-color-meta');
+          if (themeMeta) {
+            themeMeta.setAttribute('content', dark ? '#0b0f19' : '#ffffff');
+          }
         } catch (e) {
           document.documentElement.dataset.theme = 'light';
         }
@@ -103,9 +109,13 @@ const tabIcons: Record<string, string> = {
       const labelToDark = themeToggle?.getAttribute('data-label-dark') || 'Switch to dark mode';
       const labelToLight = themeToggle?.getAttribute('data-label-light') || 'Switch to light mode';
 
+      const themeColorMeta = document.getElementById('theme-color-meta');
       const syncTheme = () => {
-        if (!themeToggle) return;
         const dark = rootEl.dataset.theme === 'dark';
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute('content', dark ? '#0b0f19' : '#ffffff');
+        }
+        if (!themeToggle) return;
         themeToggle.setAttribute('aria-pressed', String(dark));
         themeToggle.setAttribute('aria-label', dark ? labelToLight : labelToDark);
       };
@@ -146,15 +156,27 @@ const tabIcons: Record<string, string> = {
       };
 
       const isDesktop = () => window.matchMedia('(min-width: 961px)').matches;
-      const observedSections = ['profile', 'experience', 'works', 'opensource', 'stack', 'now']
+      const isNearBottom = () =>
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24;
+      const observedIds = ['profile', 'experience', 'works', 'opensource', 'stack', 'now'];
+      const observedSections = observedIds
         .map((id) => document.getElementById(id))
         .filter(Boolean);
 
-      setActive(isDesktop() ? 'experience' : 'profile');
+      const initialHash = window.location.hash.replace(/^#/, '');
+      if (initialHash && observedIds.includes(initialHash) && !(initialHash === 'profile' && isDesktop())) {
+        setActive(initialHash);
+      } else {
+        setActive(isDesktop() ? 'experience' : 'profile');
+      }
 
       if ('IntersectionObserver' in window && observedSections.length) {
         const observer = new IntersectionObserver(
           (entries) => {
+            if (isDesktop() && isNearBottom()) {
+              setActive('now');
+              return;
+            }
             entries.forEach((entry) => {
               if (!entry.isIntersecting) return;
               if (entry.target.id === 'profile' && isDesktop()) return;
@@ -165,6 +187,23 @@ const tabIcons: Record<string, string> = {
         );
         observedSections.forEach((section) => observer.observe(section));
       }
+
+      // Highlight the last section at the bottom even on tall desktop viewports.
+      let scrollTicking = false;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (scrollTicking) return;
+          scrollTicking = true;
+          requestAnimationFrame(() => {
+            scrollTicking = false;
+            if (isDesktop() && isNearBottom()) {
+              setActive('now');
+            }
+          });
+        },
+        { passive: true }
+      );
 
       navLinks.forEach((link) => {
         link.addEventListener('click', () => {

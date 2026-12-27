@@ -436,12 +436,18 @@
       }
 
       let lastFrameTime = 0;
+      let rafId = 0;
       let simTime = prefersReducedMotion ? APEX_TIME : 0.3;
+
+      function startLoop() {
+        if (prefersReducedMotion || isHidden || rafId) return;
+        rafId = requestAnimationFrame(loop);
+      }
 
       function loop(now: number) {
         if (isHidden) {
           lastFrameTime = 0;
-          requestAnimationFrame(loop);
+          rafId = 0;
           return;
         }
         if (!lastFrameTime) lastFrameTime = now;
@@ -453,18 +459,24 @@
           updateParticles(dt);
           renderFrame(simTime);
         }
-        requestAnimationFrame(loop);
+        rafId = requestAnimationFrame(loop);
       }
 
       resize();
       renderFrame(simTime);
-
-      if (!prefersReducedMotion) {
-        requestAnimationFrame(loop);
-      }
+      startLoop();
 
       document.addEventListener('visibilitychange', () => {
         isHidden = document.hidden;
+        if (isHidden) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          lastFrameTime = 0;
+        } else {
+          startLoop();
+        }
       });
 
       let resizeTimer: number | undefined;

@@ -383,12 +383,6 @@ const icons: Record<string, string> = {
     opacity: 1;
   }
 
-  .work-card[data-stack-pos="0"]:hover {
-    transform: translateX(0) translateY(-2px) scale(1);
-    border-color: var(--sep-strong);
-    box-shadow: 0 4px 14px rgba(17, 24, 39, .06), 0 18px 34px rgba(17, 24, 39, .07);
-  }
-
   :global([data-theme="dark"]) .work-card[data-stack-pos="0"] {
     box-shadow: 0 4px 16px rgba(0, 0, 0, .38), 0 16px 36px rgba(0, 0, 0, .42);
   }
@@ -407,17 +401,6 @@ const icons: Record<string, string> = {
     opacity: .72;
   }
 
-  .work-card[data-stack-pos="1"]:hover {
-    opacity: .88;
-    transform: translateX(48px) scale(.945);
-    border-color: var(--sep-strong);
-  }
-
-  .work-card[data-stack-pos="1"]:hover > * {
-    filter: blur(.6px);
-    opacity: .9;
-  }
-
   /* Third card: deeper step back and stronger optical blur */
   .work-card[data-stack-pos="2"] {
     z-index: 1;
@@ -432,14 +415,33 @@ const icons: Record<string, string> = {
     opacity: .45;
   }
 
-  .work-card[data-stack-pos="2"]:hover {
-    opacity: .64;
-    transform: translateX(80px) scale(.885);
-    border-color: var(--sep-strong);
-  }
+  @media (hover: hover) {
+    .work-card[data-stack-pos="0"]:hover {
+      transform: translateX(0) translateY(-2px) scale(1);
+      border-color: var(--sep-strong);
+      box-shadow: 0 4px 14px rgba(17, 24, 39, .06), 0 18px 34px rgba(17, 24, 39, .07);
+    }
 
-  .work-card[data-stack-pos="2"]:hover > * {
-    filter: blur(1.8px);
+    .work-card[data-stack-pos="1"]:hover {
+      opacity: .88;
+      transform: translateX(48px) scale(.945);
+      border-color: var(--sep-strong);
+    }
+
+    .work-card[data-stack-pos="1"]:hover > * {
+      filter: blur(.6px);
+      opacity: .9;
+    }
+
+    .work-card[data-stack-pos="2"]:hover {
+      opacity: .64;
+      transform: translateX(80px) scale(.885);
+      border-color: var(--sep-strong);
+    }
+
+    .work-card[data-stack-pos="2"]:hover > * {
+      filter: blur(1.8px);
+    }
   }
 
   /* Keep remaining cards hidden underneath until cycled into view */
@@ -710,16 +712,18 @@ const icons: Record<string, string> = {
       transform: translateX(13px) scale(.95);
     }
 
-    .work-card[data-stack-pos="1"]:hover {
-      transform: translateX(16px) scale(.955);
-    }
-
     .work-card[data-stack-pos="2"] {
       transform: translateX(24px) scale(.90);
     }
 
-    .work-card[data-stack-pos="2"]:hover {
-      transform: translateX(26px) scale(.91);
+    @media (hover: hover) {
+      .work-card[data-stack-pos="1"]:hover {
+        transform: translateX(16px) scale(.955);
+      }
+
+      .work-card[data-stack-pos="2"]:hover {
+        transform: translateX(26px) scale(.91);
+      }
     }
 
     .work-card[data-stack-pos="hidden"] {

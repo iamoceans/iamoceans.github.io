@@ -108,7 +108,15 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
         return (
           <Tag
             class="contact-row"
-            aria-label={isCopy ? `复制微信号 ${contact.value}` : `${contact.name}：${contact.value}`}
+            aria-label={
+              isCopy
+                ? lang === 'en'
+                  ? `Copy WeChat ID: ${contact.value}`
+                  : `复制微信号 ${contact.value}`
+                : lang === 'en'
+                  ? `${contact.name}: ${contact.value}`
+                  : `${contact.name}：${contact.value}`
+            }
             {...attrs}
           >
             <span class="contact-icon" aria-hidden="true">
@@ -205,7 +213,14 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
       if (!value) return;
       const ok = await copyText(value).catch(() => false);
       if (status) {
-        status.textContent = ok ? `已复制微信号：${value}` : `复制失败，请手动复制：${value}`;
+        const isEn = document.documentElement.lang.toLowerCase().startsWith('en');
+        status.textContent = ok
+          ? isEn
+            ? `Copied WeChat ID: ${value}`
+            : `已复制微信号：${value}`
+          : isEn
+            ? `Copy failed. Please copy manually: ${value}`
+            : `复制失败，请手动复制：${value}`;
         status.dataset.state = ok ? 'ok' : 'error';
       }
     });
