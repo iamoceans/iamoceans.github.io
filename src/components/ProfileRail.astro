@@ -22,6 +22,8 @@ const icons: Record<string, string> = {
 const hasCopy = contacts.some((contact) => contact.copy);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : path);
+const homeHref = lang === 'en' ? withBase('/en/') : withBase('/');
+const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
 ---
 
 <aside id="profile" class="profile-rail" aria-label={ui.profileAria}>
@@ -31,9 +33,9 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
 
   <div class="rail-body">
     <div class="rail-head-row">
-      <div class="rail-avatar">
+      <a class="rail-avatar" href={homeHref} data-home-reset aria-label={homeAria}>
         <img src={withBase(profile.avatarImage)} alt={ui.avatarAlt} width="76" height="76" fetchpriority="high" />
-      </div>
+      </a>
 
       <div class="control-pill">
         <a
@@ -74,7 +76,9 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
 
     <div class="rail-identity">
       <p class="rail-eyebrow">{profile.role}</p>
-      <h1 class="rail-name">{profile.name}</h1>
+      <h1 class="rail-name">
+        <a class="rail-name-link" href={homeHref} data-home-reset>{profile.name}</a>
+      </h1>
       <p class="rail-motto">{profile.motto}</p>
       <p class="rail-bio">{profile.bio}</p>
     </div>
@@ -130,6 +134,35 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
     </div>
   </div>
 </aside>
+
+<script>
+  const homeLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-home-reset]'));
+  homeLinks.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return;
+      }
+      const url = new URL(link.href, window.location.origin);
+      if (url.pathname !== window.location.pathname) return;
+
+      event.preventDefault();
+      // Clear section hash so the address bar returns to the clean homepage URL.
+      window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+
+      const isDesktop = window.matchMedia('(min-width: 961px)').matches;
+      const targetId = isDesktop ? 'experience' : 'profile';
+      document.querySelectorAll('[data-nav-target]').forEach((navLink) => {
+        if (navLink.getAttribute('data-nav-target') === targetId) {
+          navLink.setAttribute('aria-current', 'location');
+        } else {
+          navLink.removeAttribute('aria-current');
+        }
+      });
+    });
+  });
+</script>
 
 {hasCopy && (
 <script>
@@ -247,6 +280,7 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
   .rail-avatar {
     position: relative;
     z-index: 1;
+    display: block;
     flex: none;
     width: 82px;
     height: 82px;
@@ -256,7 +290,14 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
     border: 3px solid var(--surface);
     background: var(--surface);
     overflow: hidden;
+    text-decoration: none;
     box-shadow: 0 6px 18px rgba(17, 24, 39, .12);
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+  }
+
+  .rail-avatar:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(17, 24, 39, .16);
   }
 
   .control-pill {
@@ -354,6 +395,17 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
     line-height: 1.1;
     letter-spacing: -.03em;
     color: var(--text);
+  }
+
+  .rail-name-link {
+    color: inherit;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: color .18s var(--ease);
+  }
+
+  .rail-name-link:hover {
+    color: var(--accent-ink, var(--blue));
   }
 
   .rail-motto {
