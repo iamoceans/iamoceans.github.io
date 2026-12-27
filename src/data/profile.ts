@@ -221,7 +221,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       name: 'Ocean',
       role: 'DATA × AI ENGINEER',
       motto: '「勇气是人类的赞歌」',
-      bio: '专注 Data Engineering × Analytics × AI，拥有大型湖仓与实时数据平台架构及深度调优经验；持续探索 AI-Native 数据研发工具与 Agent 系统，同时活跃于 Apache 开源社区。',
+      bio: '专注 Data Engineering × Analytics × AI，拥有大型湖仓与实时数据平台架构及性能调优经验；持续探索 AI-Native 数据研发工具与 Agent 系统，并参与 Apache 开源社区贡献。',
       coverImage: SHARED_COVER,
       avatarImage: SHARED_AVATAR,
     },
@@ -251,12 +251,12 @@ export const siteContent: Record<Locale, SiteContent> = {
     skillGroups: [
       {
         title: '大数据与湖仓引擎',
-        scope: '聚焦 PB 级湖仓一体架构、四层数仓建模与批处理计算引擎深度调优。',
+        scope: '聚焦 PB 级湖仓一体架构、四层数仓建模与批处理计算引擎调优。',
         items: ['Spark', 'Flink', 'Hudi', 'Doris', 'Hadoop', 'PostgreSQL'],
       },
       {
         title: '实时链路与可观测性',
-        scope: '覆盖高吞吐流式链路、跨业务线监控告警、指标体系治理与数据质量保障。',
+        scope: '覆盖实时流式链路、跨业务线监控告警、指标体系治理与数据质量保障。',
         items: ['Kafka', 'Flink CDC', 'Prometheus', 'Grafana', 'OneData', 'DataHub'],
       },
       {
@@ -278,14 +278,14 @@ export const siteContent: Record<Locale, SiteContent> = {
         metrics: ['核心日报 10× 加速', '观察窗累计耗时 -60.8%', '跨业务线实时监控'],
         highlights: [
           '推进 40+ 份报表 SQL 诊断改写与等价验证，核心日报由 100 分钟降至 10 分钟，稳定观察窗内日累计耗时下降 60.8%',
-          '搭建跨业务线 Kafka / Flink / Doris 监控体系，联动消费积压、检查点与下游写入，定位静默缺数与检查点停滞异常',
+          '搭建跨业务线 Kafka / Flink / Doris 监控体系，联动消费积压、检查点与下游写入，识别缺失预期作业与检查点停滞异常',
           '自研面向工程师与 Agent 共用的数据研发 CLI 工具链，上线主动巡检排障 Agent，并完成受控业务自助问数助手灰度试点',
         ],
         tech: ['Spark', 'Flink', 'Kafka', 'Doris', 'Prometheus', 'AI Agents'],
       },
       {
         category: '企业级数据中台 · 湖仓架构',
-        title: '15PB+ 企业湖仓平台与极限性能治理',
+        title: '15PB+ 企业湖仓平台与性能优化',
         summary: '担任技术负责人指导 6+ 名工程师从 0→1 落地企业级湖仓平台，打通多源实时与离线分析链路并完成指标治理。',
         metrics: ['15PB+ 湖仓落地', 'Spark 24× / 103× 加速', '存储成本 -40%+'],
         highlights: [
@@ -298,7 +298,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     ],
     works: [
       {
-        category: '个人旗舰项目',
+        category: '个人开源项目',
         meta: 'FastAPI · React · Docker',
         icon: 'database',
         title: 'Oceanus · AI-Native Data Platform',
@@ -449,7 +449,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       name: 'Ocean',
       role: 'DATA × AI ENGINEER',
       motto: '"Courage is the hymn of humanity."',
-      bio: 'Focused on Data Engineering × Analytics × AI, with deep experience in large-scale lakehouse platforms, real-time analytics, and query optimization. Building AI-Native data tooling and agent workflows while actively contributing to Apache open-source projects.',
+      bio: 'Focused on Data Engineering × Analytics × AI, with hands-on experience in large-scale lakehouse platforms, real-time analytics, and query optimization. Building AI-Native data tooling and agent workflows while contributing to Apache open-source projects.',
       coverImage: SHARED_COVER,
       avatarImage: SHARED_AVATAR,
     },
@@ -484,7 +484,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       },
       {
         title: 'Real-Time & Observability',
-        scope: 'High-throughput streaming pipelines, cross-line monitoring and alerting, metric governance, and data quality.',
+        scope: 'Real-time streaming pipelines, cross-line monitoring and alerting, metric governance, and data quality.',
         items: ['Kafka', 'Flink CDC', 'Prometheus', 'Grafana', 'OneData', 'DataHub'],
       },
       {
@@ -506,7 +506,7 @@ export const siteContent: Record<Locale, SiteContent> = {
         metrics: ['10× Core Job Speedup', '-60.8% Daily Runtime', 'Cross-Line Streaming Monitor'],
         highlights: [
           'Diagnosed, rewrote, and equivalence-verified 40+ report SQL jobs, cutting a core daily pipeline from 100 min to 10 min and reducing total daily runtime by 60.8% over a full observation window',
-          'Built cross-line Kafka / Flink / Doris monitoring combining consumer lag, checkpoints, and sink writes to catch silent data gaps and stalled checkpoints',
+          'Built cross-line Kafka / Flink / Doris monitoring combining consumer lag, checkpoints, and sink writes to catch missing expected jobs and stalled checkpoints',
           'Built a shared CLI toolchain for engineers and agents, shipped proactive failure/delay triage agents, and piloted a governed self-service analytics assistant',
         ],
         tech: ['Spark', 'Flink', 'Kafka', 'Doris', 'Prometheus', 'AI Agents'],
@@ -514,7 +514,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       {
         category: 'Enterprise Data Platform · Lakehouse',
         title: '15PB+ Lakehouse Platform & Performance Tuning',
-        summary: 'Led 6+ engineers from 0 to 1 on an enterprise lakehouse platform, unifying real-time and batch analytics with standardized metric governance.',
+        summary: 'Guided 6+ engineers as technical lead on a 0-to-1 enterprise lakehouse platform, unifying real-time and batch analytics with standardized metric governance.',
         metrics: ['15PB+ Lakehouse', '24× / 103× Spark Speedup', '-40%+ Storage Cost'],
         highlights: [
           'Built a 15PB+ lakehouse foundation on Spark, Hudi, Doris, and Flink CDC supporting 500+ standardized jobs while cutting storage cost by 40%+',
@@ -526,7 +526,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     ],
     works: [
       {
-        category: 'Personal Flagship',
+        category: 'Personal Project',
         meta: 'FastAPI · React · Docker',
         icon: 'database',
         title: 'Oceanus · AI-Native Data Platform',
