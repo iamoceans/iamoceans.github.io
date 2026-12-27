@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProfileRail from './ProfileRail.astro';
+import StackSection from './StackSection.astro';
+import ExperienceSection from './ExperienceSection.astro';
+import Works from './Works.astro';
+import OpenSourceSection from './OpenSourceSection.astro';
+import NowSection from './NowSection.astro';
+import type { Locale } from '../data/profile';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'zh' } = Astro.props;
+---
+
+<Layout lang={lang}>
+  <div class="workspace">
+    <ProfileRail lang={lang} />
+    <div class="workspace-main">
+      <StackSection lang={lang} />
+      <ExperienceSection lang={lang} />
+      <Works lang={lang} />
+      <OpenSourceSection lang={lang} />
+      <NowSection lang={lang} />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .workspace {
+    display: grid;
+    gap: 28px;
+    align-items: start;
+    max-width: 1220px;
+    margin-inline: auto;
+    padding-block: 24px 56px;
+    padding-inline: clamp(16px, 3vw, 28px);
+  }
+
+  .workspace-main {
+    display: grid;
+    gap: clamp(36px, 4.5vw, 48px);
+    min-width: 0;
+  }
+
+  @media (min-width: 961px) {
+    .workspace {
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: clamp(24px, 3vw, 36px);
+      padding-block: 32px 64px;
+    }
+  }
+</style>

@@ -1,19 +1,26 @@
 ---
 // 右侧近期聚焦与知识库区
-import { nowFocus, wikiCard } from '../data/profile';
+import { getSiteContent, type Locale } from '../data/profile';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'zh' } = Astro.props;
+const { nowFocus, wikiCard, ui } = getSiteContent(lang);
 ---
 
 <section id="now" class="workspace-section">
   <header class="section-head">
-    <p class="section-eyebrow">NOW / 05</p>
-    <h2 class="section-title">近期聚焦与笔记</h2>
+    <p class="section-eyebrow">{ui.now.eyebrow}</p>
+    <h2 class="section-title">{ui.now.title}</h2>
   </header>
 
   <div class="now-grid">
     <article class="now-card">
       <div class="card-head">
-        <h3>近期在做</h3>
-        <span class="now-pill">Now</span>
+        <h3>{ui.now.cardTitle}</h3>
+        <span class="now-pill">{ui.now.pill}</span>
       </div>
       <ul class="focus-list">
         {nowFocus.map((item) => (
@@ -43,7 +50,7 @@ import { nowFocus, wikiCard } from '../data/profile';
 
   <footer class="workspace-footer">
     <p>© 2026 Ocean</p>
-    <p>Built with Astro · Tailwind CSS</p>
+    <p>{ui.footerNote}</p>
   </footer>
 </section>
 

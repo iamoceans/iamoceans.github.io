@@ -1,47 +1,60 @@
 ---
 import '../styles/global.css';
+import { getSiteContent, type Locale } from '../data/profile';
 
 interface Props {
-  title: string;
-  description?: string;
+  lang?: Locale;
 }
 
-const {
-  title,
-  description = 'Ocean 的个人主页：专注实时数仓、数据管道优化与 AI 辅助工程实践。',
-} = Astro.props;
+const { lang = 'zh' } = Astro.props;
+const content = getSiteContent(lang);
+const { meta, ui } = content;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : path);
-const ogImage = Astro.site
-  ? new URL(withBase('/og-cover.jpg'), Astro.site).toString()
-  : withBase('/og-cover.jpg');
+const toAbsolute = (path: string) =>
+  Astro.site ? new URL(withBase(path), Astro.site).toString() : withBase(path);
+
+const ogImage = toAbsolute('/og-cover.jpg');
+const zhUrl = toAbsolute('/');
+const enUrl = toAbsolute('/en/');
+
+const tabIcons: Record<string, string> = {
+  profile: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />',
+  stack: '<polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />',
+  experience: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />',
+  works: '<polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" />',
+  opensource: '<circle cx="18" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><path d="M13 6h3a2 2 0 0 1 2 2v7" /><line x1="6" y1="9" x2="6" y2="21" />',
+};
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-palette="hf">
+<html lang={meta.htmlLang} data-palette="hf">
   <head>
     <meta charset="UTF-8" />
-    <meta name="description" content={description} />
+    <meta name="description" content={meta.description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0f19" media="(prefers-color-scheme: dark)" />
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={zhUrl} />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="zh_CN" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={meta.ogLocale} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
     <meta name="twitter:image" content={ogImage} />
     <link rel="icon" href={withBase('/favicon.ico')} sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32x32.png')} />
     <link rel="icon" type="image/png" sizes="192x192" href={withBase('/favicon-192x192.png')} />
     <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
+    <title>{meta.title}</title>
     <script is:inline>
       (function () {
         try {
@@ -57,62 +70,41 @@ const ogImage = Astro.site
     </script>
   </head>
   <body class="min-h-screen">
-    <a class="skip-link" href="#main">跳到主要内容</a>
+    <a class="skip-link" href="#main">{ui.skipToMain}</a>
 
     <main id="main" class="home-main">
       <slot />
     </main>
 
-    <nav class="glass-pill bottom-tabs" aria-label="页面导航">
-      <a href="#profile" data-nav-target="profile">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-          <circle cx="12" cy="7" r="4" />
-        </svg>
-        <span>名片</span>
-      </a>
-      <a href="#stack" data-nav-target="stack">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="16 18 22 12 16 6" />
-          <polyline points="8 6 2 12 8 18" />
-        </svg>
-        <span>能力</span>
-      </a>
-      <a href="#experience" data-nav-target="experience">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-        </svg>
-        <span>经历</span>
-      </a>
-      <a href="#works" data-nav-target="works">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="12 2 2 7 12 12 22 7 12 2" />
-          <polyline points="2 17 12 22 22 17" />
-          <polyline points="2 12 12 17 22 12" />
-        </svg>
-        <span>作品</span>
-      </a>
-      <a href="#opensource" data-nav-target="opensource">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="18" cy="18" r="3" />
-          <circle cx="6" cy="6" r="3" />
-          <path d="M13 6h3a2 2 0 0 1 2 2v7" />
-          <line x1="6" y1="9" x2="6" y2="21" />
-        </svg>
-        <span>开源</span>
-      </a>
+    <nav class="glass-pill bottom-tabs" aria-label={ui.mobileNavAria}>
+      {ui.bottomTabs.map((tab) => (
+        <a href={`#${tab.id}`} data-nav-target={tab.id}>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            set:html={tabIcons[tab.id]}
+          />
+          <span>{tab.label}</span>
+        </a>
+      ))}
     </nav>
 
     <script>
       const rootEl = document.documentElement;
       const themeToggle = document.getElementById('theme-toggle');
+      const labelToDark = themeToggle?.getAttribute('data-label-dark') || 'Switch to dark mode';
+      const labelToLight = themeToggle?.getAttribute('data-label-light') || 'Switch to light mode';
 
       const syncTheme = () => {
         if (!themeToggle) return;
         const dark = rootEl.dataset.theme === 'dark';
         themeToggle.setAttribute('aria-pressed', String(dark));
-        themeToggle.setAttribute('aria-label', dark ? '切换到浅色外观' : '切换到深色外观');
+        themeToggle.setAttribute('aria-label', dark ? labelToLight : labelToDark);
       };
 
       themeToggle?.addEventListener('click', () => {
@@ -126,6 +118,18 @@ const ogImage = Astro.site
         syncTheme();
       });
       syncTheme();
+
+      // Keep the active section hash when switching between languages.
+      const langToggle = document.getElementById('lang-toggle');
+      langToggle?.addEventListener('click', (event) => {
+        const hash = window.location.hash;
+        if (!hash) return;
+        const baseHref = langToggle.getAttribute('href') || '/';
+        if (!baseHref.includes('#')) {
+          event.preventDefault();
+          window.location.href = `${baseHref}${hash}`;
+        }
+      });
 
       const navLinks = Array.from(document.querySelectorAll('[data-nav-target]'));
       const setActive = (id) => {

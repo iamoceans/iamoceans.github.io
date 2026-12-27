@@ -1,13 +1,20 @@
 ---
 // 右侧技术栈与工程能力区
-import { skillGroups } from '../data/profile';
+import { getSiteContent, type Locale } from '../data/profile';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'zh' } = Astro.props;
+const { skillGroups, ui } = getSiteContent(lang);
 ---
 
 <section id="stack" class="workspace-section">
   <header class="section-head">
-    <p class="section-eyebrow">STACK / 01</p>
-    <h2 class="section-title">技术栈与工程能力</h2>
-    <p class="section-lead">覆盖大数据平台建设与轻量全栈工具开发两大方向。</p>
+    <p class="section-eyebrow">{ui.stack.eyebrow}</p>
+    <h2 class="section-title">{ui.stack.title}</h2>
+    <p class="section-lead">{ui.stack.lead}</p>
   </header>
 
   <div class="stack-grid">
@@ -15,7 +22,7 @@ import { skillGroups } from '../data/profile';
       <article class="stack-card">
         <h3 class="stack-title">{group.title}</h3>
         <p class="stack-scope">{group.scope}</p>
-        <ul class="stack-list" aria-label={`${group.title}相关技术`}>
+        <ul class="stack-list" aria-label={`${group.title}${ui.stack.listAriaSuffix}`}>
           {group.items.map((item) => (
             <li>{item}</li>
           ))}

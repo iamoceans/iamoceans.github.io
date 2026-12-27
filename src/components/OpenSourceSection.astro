@@ -1,16 +1,23 @@
 ---
 // 右侧开源社区贡献区
-import { openSourceContributions } from '../data/profile';
+import { getSiteContent, type Locale } from '../data/profile';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'zh' } = Astro.props;
+const { openSourceContributions, ui } = getSiteContent(lang);
 ---
 
 <section id="opensource" class="workspace-section">
   <header class="section-head">
     <div class="section-head-main">
-      <p class="section-eyebrow">OPEN SOURCE / 04</p>
-      <h2 class="section-title">开源社区贡献</h2>
-      <p class="section-lead">以可公开核验的 PR、代码评审与故障排查记录参与上游数据及 Agent 生态建设。</p>
+      <p class="section-eyebrow">{ui.opensource.eyebrow}</p>
+      <h2 class="section-title">{ui.opensource.title}</h2>
+      <p class="section-lead">{ui.opensource.lead}</p>
     </div>
-    <span class="section-count">{openSourceContributions.length} Projects</span>
+    <span class="section-count">{ui.opensource.countLabel(openSourceContributions.length)}</span>
   </header>
 
   <div class="oss-list">

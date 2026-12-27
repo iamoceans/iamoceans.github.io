@@ -1,6 +1,13 @@
 ---
 // 右侧作品展示区
-import { works } from '../data/profile';
+import { getSiteContent, type Locale } from '../data/profile';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'zh' } = Astro.props;
+const { works, ui } = getSiteContent(lang);
 
 const icons: Record<string, string> = {
   database:
@@ -12,12 +19,12 @@ const icons: Record<string, string> = {
 <section id="works" class="workspace-section">
   <header class="section-head">
     <div class="section-head-main">
-      <p class="section-eyebrow">WORKS / 03</p>
-      <h2 class="section-title">个人开源作品</h2>
-      <p class="section-lead">独立设计与开源维护的 AI-Native 数据分析平台及日常效率工具。</p>
+      <p class="section-eyebrow">{ui.works.eyebrow}</p>
+      <h2 class="section-title">{ui.works.title}</h2>
+      <p class="section-lead">{ui.works.lead}</p>
     </div>
     <span class="section-count">
-      {works.length} {works.length === 1 ? 'Project' : 'Projects'}
+      {ui.works.countLabel(works.length)}
     </span>
   </header>
 
@@ -59,7 +66,7 @@ const icons: Record<string, string> = {
             ))}
           </ul>
 
-          <ul class="work-tags" aria-label="技术栈">
+          <ul class="work-tags" aria-label={ui.works.techAria}>
             {work.tech.map((tech) => (
               <li>{tech}</li>
             ))}

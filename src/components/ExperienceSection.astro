@@ -1,16 +1,23 @@
 ---
 // 右侧代表工程实践区（脱敏展示）
-import { experiences } from '../data/profile';
+import { getSiteContent, type Locale } from '../data/profile';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'zh' } = Astro.props;
+const { experiences, ui } = getSiteContent(lang);
 ---
 
 <section id="experience" class="workspace-section">
   <header class="section-head">
     <div class="section-head-main">
-      <p class="section-eyebrow">EXPERIENCE / 02</p>
-      <h2 class="section-title">代表工程实践</h2>
-      <p class="section-lead">覆盖消费级产品实时数据与 AI 研发提效，以及企业级湖仓平台从 0 到 1 建设与性能调优。</p>
+      <p class="section-eyebrow">{ui.experience.eyebrow}</p>
+      <h2 class="section-title">{ui.experience.title}</h2>
+      <p class="section-lead">{ui.experience.lead}</p>
     </div>
-    <span class="section-count">{experiences.length} Tracks</span>
+    <span class="section-count">{ui.experience.countLabel(experiences.length)}</span>
   </header>
 
   <div class="exp-list">
@@ -22,7 +29,7 @@ import { experiences } from '../data/profile';
         <h3 class="exp-title">{item.title}</h3>
         <p class="exp-summary">{item.summary}</p>
 
-        <ul class="exp-metrics" aria-label="核心结果">
+        <ul class="exp-metrics" aria-label={ui.experience.metricsAria}>
           {item.metrics.map((metric) => (
             <li>{metric}</li>
           ))}
@@ -34,7 +41,7 @@ import { experiences } from '../data/profile';
           ))}
         </ul>
 
-        <ul class="exp-tags" aria-label="涉及技术">
+        <ul class="exp-tags" aria-label={ui.experience.techAria}>
           {item.tech.map((tech) => (
             <li>{tech}</li>
           ))}
