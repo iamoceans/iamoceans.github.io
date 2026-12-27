@@ -146,11 +146,11 @@ const tabIcons: Record<string, string> = {
       };
 
       const isDesktop = () => window.matchMedia('(min-width: 961px)').matches;
-      const observedSections = ['profile', 'stack', 'experience', 'works', 'opensource', 'now']
+      const observedSections = ['profile', 'experience', 'works', 'opensource', 'stack', 'now']
         .map((id) => document.getElementById(id))
         .filter(Boolean);
 
-      setActive(isDesktop() ? 'stack' : 'profile');
+      setActive(isDesktop() ? 'experience' : 'profile');
 
       if ('IntersectionObserver' in window && observedSections.length) {
         const observer = new IntersectionObserver(
