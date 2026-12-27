@@ -173,9 +173,13 @@
         sampleCanvas.height = rows;
       }
 
+      function getWaterBaseRow(): number {
+        return rows * (viewW < 640 ? 0.76 : 0.81);
+      }
+
       function waveHeightAt(col: number, t: number, bulgeX: number, bulgeAmp: number): number {
         const x = col / cols;
-        const base = rows * 0.68;
+        const base = getWaterBaseRow();
         let y =
           base +
           Math.sin(x * 7.5 + t * 0.95) * 0.95 +
@@ -208,7 +212,7 @@
             x: cx + (Math.random() - 0.5) * 8,
             y: cy + (Math.random() - 0.5) * 1.2,
             vx: (Math.random() - 0.5) * 9 * power,
-            vy: -(7 + Math.random() * 14) * power,
+            vy: -(9 + Math.random() * 15) * power,
             life: 0,
             maxLife: 1.0 + Math.random() * 1.1,
             charIdx: Math.floor(Math.random() * SPRAY_CHARS.length),
@@ -258,11 +262,12 @@
         const startX = anchorX - dir * (spanX * 0.5);
         const endX = anchorX + dir * (spanX * 0.5);
 
+        const waterBase = getWaterBaseRow();
         let bulgeX = startX;
         let bulgeAmp = 0;
         let whaleActive = false;
         let whaleX = startX;
-        let whaleY = rows * 0.68 + whaleRows * 0.8;
+        let whaleY = waterBase + whaleRows * 0.68;
         let whaleAngle = 0;
 
         if (p < 0.12) {
@@ -272,7 +277,7 @@
           bulgeAmp = Math.sin(q * Math.PI) * 1.4;
           if (!prefersReducedMotion && t - lastSplashEmit > 0.22 && q > 0.4) {
             lastSplashEmit = t;
-            spawnSplash(startX, rows * 0.68 - 0.5, 2, 0.45);
+            spawnSplash(startX, waterBase - 0.5, 2, 0.45);
           }
         } else if (p < 0.86) {
           // Breach -> apex -> dive arc back into the waves
@@ -280,26 +285,26 @@
           const u = (p - 0.12) / 0.74;
           const arc = Math.sin(u * Math.PI);
           whaleX = startX + (endX - startX) * u;
-          whaleY = rows * 0.68 + whaleRows * 0.76 - arc * (whaleRows * 1.62);
+          whaleY = waterBase + whaleRows * 0.68 - arc * (whaleRows * 1.72);
           whaleAngle = (1 - 2 * u) * 0.52;
 
           if (u > 0.04 && u < 0.12 && lastRiseRipple !== cycleIdx) {
             lastRiseRipple = cycleIdx;
             ripples.push({ cx: whaleX, birth: t, strength: 1.0 });
-            spawnSplash(whaleX, rows * 0.68 - 0.4, 16, 1.0);
+            spawnSplash(whaleX, waterBase - 0.4, 16, 1.0);
           }
           if (u > 0.12 && u < 0.34 && !prefersReducedMotion && t - lastSplashEmit > 0.14) {
             lastSplashEmit = t;
-            spawnSplash(whaleX - dir * whaleCols * 0.1, rows * 0.68 - 0.4, 5, 0.72);
+            spawnSplash(whaleX - dir * whaleCols * 0.1, waterBase - 0.4, 5, 0.72);
           }
           if (u > 0.70 && u < 0.84 && !prefersReducedMotion && t - lastSplashEmit > 0.12) {
             lastSplashEmit = t;
-            spawnSplash(whaleX + dir * whaleCols * 0.1, rows * 0.68 - 0.3, 6, 0.88);
+            spawnSplash(whaleX + dir * whaleCols * 0.1, waterBase - 0.3, 6, 0.88);
           }
           if (u > 0.78 && u < 0.88 && lastDiveRipple !== cycleIdx) {
             lastDiveRipple = cycleIdx;
             ripples.push({ cx: whaleX + dir * whaleCols * 0.06, birth: t, strength: 1.25 });
-            spawnSplash(whaleX + dir * whaleCols * 0.06, rows * 0.68 - 0.4, 18, 1.12);
+            spawnSplash(whaleX + dir * whaleCols * 0.06, waterBase - 0.4, 18, 1.12);
           }
         }
 
@@ -374,10 +379,11 @@
               }
             }
 
-            // Render rolling ASCII ocean surface and deep water fade
-            if (distBelow >= -0.6 && distBelow <= rows * 0.34) {
+            // Render rolling ASCII ocean surface extending naturally to viewport bottom
+            const maxWaveBand = Math.max(6, rows - waterBase + 2);
+            if (distBelow >= -0.6 && distBelow <= maxWaveBand) {
               const band = Math.max(0, distBelow + 0.6);
-              const depthFade = Math.max(0, 1 - band / (rows * 0.26));
+              const depthFade = Math.max(0.22, 1 - band / (maxWaveBand * 1.15));
               const rippleWave = Math.sin(c * 0.34 - t * 2.1 + r * 0.55);
               let waveAlpha = waveBaseAlpha * depthFade;
               let wCharIdx = Math.min(
