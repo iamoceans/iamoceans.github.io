@@ -3,6 +3,8 @@
 import { works } from '../data/profile';
 
 const icons: Record<string, string> = {
+  database:
+    '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
   gauge: '<path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
 };
 ---
@@ -10,9 +12,9 @@ const icons: Record<string, string> = {
 <section id="works" class="workspace-section">
   <header class="section-head">
     <div class="section-head-main">
-      <p class="section-eyebrow">WORKS / 02</p>
-      <h2 class="section-title">作品</h2>
-      <p class="section-lead">把工作与日常中的真实痛点，用代码和 AI 做成趁手的效率插件与开源工具。</p>
+      <p class="section-eyebrow">WORKS / 03</p>
+      <h2 class="section-title">个人开源作品</h2>
+      <p class="section-lead">独立设计与开源维护的 AI-Native 数据分析平台及日常效率工具。</p>
     </div>
     <span class="section-count">
       {works.length} {works.length === 1 ? 'Project' : 'Projects'}

@@ -1,20 +1,24 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProfileRail from '../components/ProfileRail.astro';
-import Works from '../components/Works.astro';
 import StackSection from '../components/StackSection.astro';
+import ExperienceSection from '../components/ExperienceSection.astro';
+import Works from '../components/Works.astro';
+import OpenSourceSection from '../components/OpenSourceSection.astro';
 import NowSection from '../components/NowSection.astro';
 ---
 
 <Layout
-  title="Ocean · 数据工程师与 AI 工具实践"
-  description="Ocean 的个人主页：专注实时数仓、数据管道优化与 AI 辅助工程实践，展示精选工具作品与技术知识库。"
+  title="Ocean · Data × AI 工程师"
+  description="Ocean 的个人主页：专注大型湖仓架构、实时数据平台、AI-Native 数据研发工具与 Agent 系统，分享个人开源作品与 Apache 社区贡献。"
 >
   <div class="workspace">
     <ProfileRail />
     <div class="workspace-main">
       <StackSection />
+      <ExperienceSection />
       <Works />
+      <OpenSourceSection />
       <NowSection />
     </div>
   </div>
