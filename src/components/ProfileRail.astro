@@ -34,7 +34,7 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
   <div class="rail-body">
     <div class="rail-head-row">
       <a class="rail-avatar" href={homeHref} data-home-reset aria-label={homeAria}>
-        <img src={withBase(profile.avatarImage)} alt={ui.avatarAlt} width="76" height="76" fetchpriority="high" />
+        <img src={withBase(profile.avatarImage)} alt={ui.avatarAlt} width="68" height="68" fetchpriority="high" />
       </a>
 
       <div class="control-pill">
@@ -246,8 +246,8 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
 
   .rail-cover {
     position: relative;
-    height: 140px;
-    margin-block-end: -14px;
+    height: 112px;
+    margin-block-end: -12px;
     overflow: hidden;
     background: transparent;
   }
@@ -281,7 +281,7 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
   .rail-body {
     position: relative;
     z-index: 1;
-    padding: 0 22px 20px;
+    padding: 0 22px 18px;
   }
 
   .rail-head-row {
@@ -297,11 +297,11 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
     z-index: 1;
     display: block;
     flex: none;
-    width: 82px;
-    height: 82px;
-    margin-block-start: -41px;
+    width: 74px;
+    height: 74px;
+    margin-block-start: -37px;
     margin-block-end: 0;
-    border-radius: 22px;
+    border-radius: 20px;
     border: 3px solid var(--surface);
     background: var(--surface);
     overflow: hidden;
@@ -391,7 +391,7 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
   }
 
   .rail-identity {
-    margin-block-end: 18px;
+    margin-block-end: 14px;
   }
 
   .rail-eyebrow {
@@ -427,7 +427,7 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
   }
 
   .rail-bio {
-    margin: 12px 0 0;
+    margin: 10px 0 0;
     font-size: .90625rem;
     line-height: 1.65;
     color: var(--text-2);
@@ -436,15 +436,15 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
 
   .rail-nav {
     display: grid;
-    gap: 4px;
-    margin-block-end: 14px;
+    gap: 2px;
+    margin-block-end: 12px;
   }
 
   .rail-nav a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 40px;
+    min-height: 36px;
     padding-inline: 12px;
     border-radius: var(--r-md);
     color: var(--text-2);
@@ -475,7 +475,7 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
 
   .rail-divider {
     border-block-start: 1px solid var(--sep);
-    margin-block: 0 12px;
+    margin-block: 0 10px;
   }
 
   .rail-contacts {
@@ -488,8 +488,8 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 42px;
-    padding: 8px 10px;
+    min-height: 38px;
+    padding: 6px 10px;
     border: 0;
     border-radius: var(--r-md);
     background: transparent;
