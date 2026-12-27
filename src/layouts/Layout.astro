@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import WhaleBackdrop from '../components/WhaleBackdrop.astro';
 import { getSiteContent, type Locale } from '../data/profile';
 
 interface Props {
@@ -71,6 +72,8 @@ const tabIcons: Record<string, string> = {
   </head>
   <body class="min-h-screen">
     <a class="skip-link" href="#main">{ui.skipToMain}</a>
+
+    <WhaleBackdrop />
 
     <main id="main" class="home-main">
       <slot />
@@ -205,13 +208,11 @@ const tabIcons: Record<string, string> = {
   }
 
   .home-main {
+    position: relative;
+    z-index: 1;
     min-height: 100vh;
     min-height: 100svh;
-    background: var(--bg-alt);
-  }
-
-  :global([data-theme="dark"]) .home-main {
-    background: var(--bg);
+    background: transparent;
   }
 
   .bottom-tabs {

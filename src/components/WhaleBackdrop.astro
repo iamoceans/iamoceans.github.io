@@ -1,0 +1,468 @@
+---
+// 全屏背景低透明度 ASCII 字符鲸鱼跃浪动画
+---
+
+<div class="whale-backdrop" aria-hidden="true">
+  <canvas id="ocean-whale-bg"></canvas>
+</div>
+
+<style>
+  .whale-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #ocean-whale-bg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  const canvas = document.getElementById('ocean-whale-bg') as HTMLCanvasElement | null;
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const CHARS = [' ', '·', '.', ':', '-', '~', '+', '=', '*', '%', '#'];
+      const WAVE_CHARS = ['~', '=', '-', ':', '.', '·'];
+      const SPRAY_CHARS = ['*', '+', '~', ':', '.', '·'];
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const CYCLE_SECONDS = 15;
+
+      // Offscreen whale density template (head on left, tail on right)
+      const TPL_W = 320;
+      const TPL_H = 160;
+      const tplCanvas = document.createElement('canvas');
+      tplCanvas.width = TPL_W;
+      tplCanvas.height = TPL_H;
+      const tctx = tplCanvas.getContext('2d');
+
+      function drawWhaleTemplate(c: CanvasRenderingContext2D) {
+        c.save();
+        const grad = c.createLinearGradient(0, 28, 0, 134);
+        grad.addColorStop(0.0, 'rgba(0, 0, 0, 1.0)');
+        grad.addColorStop(0.45, 'rgba(0, 0, 0, 0.88)');
+        grad.addColorStop(0.75, 'rgba(0, 0, 0, 0.62)');
+        grad.addColorStop(1.0, 'rgba(0, 0, 0, 0.42)');
+        c.fillStyle = grad;
+
+        // Distant pectoral fin
+        c.beginPath();
+        c.moveTo(114, 94);
+        c.bezierCurveTo(105, 104, 97, 114, 100, 117);
+        c.bezierCurveTo(104, 120, 114, 110, 125, 97);
+        c.closePath();
+        c.globalAlpha = 0.66;
+        c.fill();
+
+        // Main arched leaping body, dorsal fin, and tail fluke
+        c.globalAlpha = 1.0;
+        c.beginPath();
+        c.moveTo(50, 98);
+        c.bezierCurveTo(60, 80, 86, 62, 117, 53);
+        c.bezierCurveTo(129, 49, 139, 48, 146, 46);
+        c.bezierCurveTo(156, 38, 165, 28, 168, 29);
+        c.bezierCurveTo(170, 30, 167, 40, 171, 47);
+        c.bezierCurveTo(198, 52, 222, 68, 239, 88);
+        c.bezierCurveTo(248, 99, 255, 106, 261, 108);
+        c.bezierCurveTo(273, 100, 284, 95, 291, 97);
+        c.bezierCurveTo(292, 100, 281, 108, 275, 114);
+        c.bezierCurveTo(280, 120, 285, 129, 282, 132);
+        c.bezierCurveTo(278, 134, 266, 125, 255, 118);
+        c.bezierCurveTo(239, 108, 214, 88, 181, 84);
+        c.bezierCurveTo(158, 82, 136, 86, 113, 93);
+        c.bezierCurveTo(92, 100, 70, 107, 52, 103);
+        c.bezierCurveTo(49, 102, 48, 100, 50, 98);
+        c.closePath();
+        c.fill();
+
+        // Foreground sweeping pectoral fin
+        c.beginPath();
+        c.moveTo(147, 82);
+        c.bezierCurveTo(141, 99, 132, 119, 125, 132);
+        c.bezierCurveTo(123, 136, 129, 137, 136, 130);
+        c.bezierCurveTo(146, 118, 157, 100, 164, 84);
+        c.closePath();
+        c.fill();
+
+        c.restore();
+      }
+
+      if (tctx) {
+        tctx.clearRect(0, 0, TPL_W, TPL_H);
+        tctx.save();
+        tctx.filter = 'blur(2.6px)';
+        tctx.globalAlpha = 0.55;
+        drawWhaleTemplate(tctx);
+        tctx.restore();
+        tctx.save();
+        tctx.globalAlpha = 0.94;
+        drawWhaleTemplate(tctx);
+        tctx.restore();
+      }
+
+      // Low-res grid canvas sampled each frame for fast ASCII density lookup
+      const sampleCanvas = document.createElement('canvas');
+      const sctx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+
+      interface SplashParticle {
+        x: number;
+        y: number;
+        vx: number;
+        vy: number;
+        life: number;
+        maxLife: number;
+        charIdx: number;
+      }
+
+      interface SurfaceRipple {
+        cx: number;
+        birth: number;
+        strength: number;
+      }
+
+      let viewW = 0;
+      let viewH = 0;
+      let dpr = 1;
+      let cellW = 10;
+      let cellH = 12;
+      let cols = 0;
+      let rows = 0;
+      let isDark = document.documentElement.dataset.theme === 'dark';
+
+      const particles: SplashParticle[] = [];
+      const ripples: SurfaceRipple[] = [];
+      let lastCycleIndex = -1;
+      let lastSplashEmit = 0;
+      let lastDiveRipple = -1;
+      let lastRiseRipple = -1;
+      let isHidden = document.hidden;
+
+      function syncTheme() {
+        isDark = document.documentElement.dataset.theme === 'dark';
+      }
+
+      const themeObserver = new MutationObserver(() => {
+        syncTheme();
+        if (prefersReducedMotion) {
+          renderFrame(CYCLE_SECONDS * 0.48);
+        }
+      });
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+
+      function resize() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+
+        cellW = viewW < 640 ? 9 : 10.5;
+        cellH = viewW < 640 ? 11 : 12.5;
+        cols = Math.max(24, Math.ceil(viewW / cellW));
+        rows = Math.max(20, Math.ceil(viewH / cellH));
+
+        sampleCanvas.width = cols;
+        sampleCanvas.height = rows;
+      }
+
+      function waveHeightAt(col: number, t: number, bulgeX: number, bulgeAmp: number): number {
+        const x = col / cols;
+        const base = rows * 0.68;
+        let y =
+          base +
+          Math.sin(x * 7.5 + t * 0.95) * 0.95 +
+          Math.sin(x * 13.0 - t * 1.35) * 0.45 +
+          Math.sin(x * 3.8 + t * 0.48) * 0.55;
+
+        if (bulgeAmp > 0.01) {
+          const dist = col - bulgeX;
+          y -= bulgeAmp * Math.exp(-(dist * dist) / (cols * 0.55));
+        }
+
+        for (let i = 0; i < ripples.length; i++) {
+          const rp = ripples[i];
+          const age = t - rp.birth;
+          if (age < 0 || age > 4.2) continue;
+          const dist = Math.abs(col - rp.cx);
+          const front = age * (cols * 0.14);
+          const ring = Math.exp(-((dist - front) * (dist - front)) / 18);
+          const decay = Math.exp(-age * 0.85) * rp.strength;
+          y += Math.sin(dist * 0.65 - age * 7.5) * ring * decay * 1.9;
+        }
+        return y;
+      }
+
+      function spawnSplash(cx: number, cy: number, count: number, power: number) {
+        if (prefersReducedMotion) return;
+        for (let i = 0; i < count; i++) {
+          if (particles.length >= 90) break;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 8,
+            y: cy + (Math.random() - 0.5) * 1.2,
+            vx: (Math.random() - 0.5) * 9 * power,
+            vy: -(7 + Math.random() * 14) * power,
+            life: 0,
+            maxLife: 1.0 + Math.random() * 1.1,
+            charIdx: Math.floor(Math.random() * SPRAY_CHARS.length),
+          });
+        }
+      }
+
+      function updateParticles(dt: number) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 17.5 * dt;
+        }
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          if (simTime - ripples[i].birth > 4.2) {
+            ripples.splice(i, 1);
+          }
+        }
+      }
+
+      function renderFrame(t: number) {
+        if (!sctx) return;
+
+        const cycleIdx = Math.floor(t / CYCLE_SECONDS);
+        const p = (t % CYCLE_SECONDS) / CYCLE_SECONDS;
+        const dir = cycleIdx % 2 === 0 ? 1 : -1;
+
+        if (cycleIdx !== lastCycleIndex) {
+          lastCycleIndex = cycleIdx;
+          lastDiveRipple = -1;
+          lastRiseRipple = -1;
+        }
+
+        // Whale dimensions in grid cells
+        const whaleCols = Math.min(cols * 0.52, Math.max(24, rows * 1.08));
+        const whaleRows = whaleCols * (TPL_H / TPL_W) * (cellW / cellH);
+
+        // Anchor breach slightly right of center on wide desktop where main content sits
+        const anchorX = viewW >= 961 ? cols * 0.59 : cols * 0.50;
+        const spanX = cols * (viewW >= 961 ? 0.30 : 0.38);
+        const startX = anchorX - dir * (spanX * 0.5);
+        const endX = anchorX + dir * (spanX * 0.5);
+
+        let bulgeX = startX;
+        let bulgeAmp = 0;
+        let whaleActive = false;
+        let whaleX = startX;
+        let whaleY = rows * 0.68 + whaleRows * 0.8;
+        let whaleAngle = 0;
+
+        if (p < 0.12) {
+          // Rising swell before the breach
+          const q = p / 0.12;
+          bulgeX = startX;
+          bulgeAmp = Math.sin(q * Math.PI) * 1.4;
+          if (!prefersReducedMotion && t - lastSplashEmit > 0.22 && q > 0.4) {
+            lastSplashEmit = t;
+            spawnSplash(startX, rows * 0.68 - 0.5, 2, 0.45);
+          }
+        } else if (p < 0.86) {
+          // Breach -> apex -> dive arc back into the waves
+          whaleActive = true;
+          const u = (p - 0.12) / 0.74;
+          const arc = Math.sin(u * Math.PI);
+          whaleX = startX + (endX - startX) * u;
+          whaleY = rows * 0.68 + whaleRows * 0.76 - arc * (whaleRows * 1.62);
+          whaleAngle = (1 - 2 * u) * 0.52;
+
+          if (u > 0.04 && u < 0.12 && lastRiseRipple !== cycleIdx) {
+            lastRiseRipple = cycleIdx;
+            ripples.push({ cx: whaleX, birth: t, strength: 1.0 });
+            spawnSplash(whaleX, rows * 0.68 - 0.4, 16, 1.0);
+          }
+          if (u > 0.12 && u < 0.34 && !prefersReducedMotion && t - lastSplashEmit > 0.14) {
+            lastSplashEmit = t;
+            spawnSplash(whaleX - dir * whaleCols * 0.1, rows * 0.68 - 0.4, 5, 0.72);
+          }
+          if (u > 0.70 && u < 0.84 && !prefersReducedMotion && t - lastSplashEmit > 0.12) {
+            lastSplashEmit = t;
+            spawnSplash(whaleX + dir * whaleCols * 0.1, rows * 0.68 - 0.3, 6, 0.88);
+          }
+          if (u > 0.78 && u < 0.88 && lastDiveRipple !== cycleIdx) {
+            lastDiveRipple = cycleIdx;
+            ripples.push({ cx: whaleX + dir * whaleCols * 0.06, birth: t, strength: 1.25 });
+            spawnSplash(whaleX + dir * whaleCols * 0.06, rows * 0.68 - 0.4, 18, 1.12);
+          }
+        }
+
+        // Rasterize transformed whale onto the sampling grid canvas
+        sctx.clearRect(0, 0, cols, rows);
+        if (whaleActive) {
+          sctx.save();
+          sctx.translate(whaleX, whaleY);
+          // Flip horizontally when moving left-to-right so head leads the arc
+          sctx.scale(dir === 1 ? -1 : 1, 1);
+          sctx.rotate(whaleAngle);
+          sctx.drawImage(tplCanvas, -whaleCols * 0.5, -whaleRows * 0.5, whaleCols, whaleRows);
+          sctx.restore();
+        }
+        const imgData = sctx.getImageData(0, 0, cols, rows).data;
+
+        // Draw ASCII scene onto the main full-viewport canvas
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        const fontSize = viewW < 640 ? 9 : 10.5;
+        ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const waveRowByCol = new Float32Array(cols);
+        for (let c = 0; c < cols; c++) {
+          waveRowByCol[c] = waveHeightAt(c, t, bulgeX, bulgeAmp);
+        }
+
+        const whaleBaseAlpha = isDark ? 0.135 : 0.105;
+        const waveBaseAlpha = isDark ? 0.095 : 0.075;
+
+        for (let r = 0; r < rows; r++) {
+          const py = r * cellH + cellH * 0.5;
+          for (let c = 0; c < cols; c++) {
+            const px = c * cellW + cellW * 0.5;
+            const wy = waveRowByCol[c];
+            const distBelow = r - wy;
+
+            // Render whale characters above the waterline with faint submerged echo just below
+            if (whaleActive) {
+              const alphaSample = imgData[(r * cols + c) * 4 + 3] / 255;
+              if (alphaSample > 0.09) {
+                let submFactor = 1.0;
+                if (distBelow > 0) {
+                  if (distBelow > 4.2) {
+                    submFactor = 0;
+                  } else {
+                    submFactor = (1 - distBelow / 4.2) * 0.24;
+                  }
+                }
+                if (submFactor > 0) {
+                  const shimmer = Math.sin(c * 0.24 - t * 1.6 + r * 0.18);
+                  const density = Math.min(1, alphaSample * (0.82 + shimmer * 0.16));
+                  const idx = Math.max(1, Math.min(CHARS.length - 1, Math.round(density * (CHARS.length - 1))));
+                  const a = whaleBaseAlpha * (0.55 + alphaSample * 0.7) * submFactor;
+                  const crest = shimmer > 0.55 && distBelow <= 0;
+
+                  if (isDark) {
+                    ctx.fillStyle = crest
+                      ? `rgba(255, 210, 30, ${(a * 0.92).toFixed(3)})`
+                      : `rgba(203, 213, 225, ${a.toFixed(3)})`;
+                  } else {
+                    ctx.fillStyle = crest
+                      ? `rgba(37, 99, 235, ${(a * 1.05).toFixed(3)})`
+                      : `rgba(30, 41, 59, ${a.toFixed(3)})`;
+                  }
+                  ctx.fillText(CHARS[idx], px, py);
+                }
+              }
+            }
+
+            // Render rolling ASCII ocean surface and deep water fade
+            if (distBelow >= -0.6 && distBelow <= rows * 0.34) {
+              const band = Math.max(0, distBelow + 0.6);
+              const depthFade = Math.max(0, 1 - band / (rows * 0.26));
+              const rippleWave = Math.sin(c * 0.34 - t * 2.1 + r * 0.55);
+              let waveAlpha = waveBaseAlpha * depthFade;
+              let wCharIdx = Math.min(
+                WAVE_CHARS.length - 1,
+                Math.floor((band / 4.2) + (rippleWave > 0.35 ? 0 : 1))
+              );
+
+              if (band < 1.2) {
+                waveAlpha *= 1.38;
+                wCharIdx = rippleWave > 0.2 ? 0 : 1;
+              } else if (rippleWave < -0.35 && band > 3.5) {
+                continue;
+              }
+
+              if (waveAlpha > 0.01) {
+                if (isDark) {
+                  ctx.fillStyle = band < 1.2 && rippleWave > 0.35
+                    ? `rgba(147, 197, 253, ${(waveAlpha * 1.05).toFixed(3)})`
+                    : `rgba(148, 163, 184, ${waveAlpha.toFixed(3)})`;
+                } else {
+                  ctx.fillStyle = band < 1.2 && rippleWave > 0.35
+                    ? `rgba(37, 99, 235, ${(waveAlpha * 0.95).toFixed(3)})`
+                    : `rgba(51, 65, 85, ${waveAlpha.toFixed(3)})`;
+                }
+                ctx.fillText(WAVE_CHARS[Math.max(0, wCharIdx)], px, py);
+              }
+            }
+          }
+        }
+
+        // Render airborne splash spray characters
+        for (let i = 0; i < particles.length; i++) {
+          const sp = particles[i];
+          const fade = Math.max(0, 1 - sp.life / sp.maxLife);
+          const sa = (isDark ? 0.26 : 0.20) * fade;
+          if (sa < 0.01) continue;
+          ctx.fillStyle = isDark
+            ? `rgba(226, 232, 240, ${sa.toFixed(3)})`
+            : `rgba(37, 99, 235, ${sa.toFixed(3)})`;
+          ctx.fillText(SPRAY_CHARS[sp.charIdx], sp.x * cellW, sp.y * cellH);
+        }
+
+        ctx.restore();
+      }
+
+      let lastFrameTime = 0;
+      let simTime = prefersReducedMotion ? CYCLE_SECONDS * 0.48 : 1.2;
+
+      function loop(now: number) {
+        if (isHidden) {
+          lastFrameTime = 0;
+          requestAnimationFrame(loop);
+          return;
+        }
+        if (!lastFrameTime) lastFrameTime = now;
+        const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+        // Throttle to ~20 fps for calm texture and low CPU usage
+        if (dt >= 0.05) {
+          lastFrameTime = now;
+          simTime += dt;
+          updateParticles(dt);
+          renderFrame(simTime);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      resize();
+      renderFrame(simTime);
+
+      if (!prefersReducedMotion) {
+        requestAnimationFrame(loop);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        isHidden = document.hidden;
+      });
+
+      let resizeTimer: number | undefined;
+      window.addEventListener('resize', () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          resize();
+          renderFrame(simTime);
+        }, 120);
+      });
+    }
+  }
+</script>
