@@ -31,7 +31,10 @@
       const WAVE_CHARS = ['~', '=', '-', ':', '.', '·'];
       const SPRAY_CHARS = ['*', '+', '~', ':', '.', '·'];
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const CYCLE_SECONDS = 15;
+      const CYCLE_SECONDS = 12;
+      const SWELL_END = 0.075;
+      const BREACH_END = SWELL_END + 3.8 / CYCLE_SECONDS;
+      const APEX_TIME = CYCLE_SECONDS * (SWELL_END + (BREACH_END - SWELL_END) * 0.5);
 
       // Offscreen whale density template (head on left, tail on right)
       const TPL_W = 320;
@@ -149,7 +152,7 @@
       const themeObserver = new MutationObserver(() => {
         syncTheme();
         if (prefersReducedMotion) {
-          renderFrame(CYCLE_SECONDS * 0.48);
+          renderFrame(APEX_TIME);
         }
       });
       themeObserver.observe(document.documentElement, {
@@ -194,7 +197,7 @@
         for (let i = 0; i < ripples.length; i++) {
           const rp = ripples[i];
           const age = t - rp.birth;
-          if (age < 0 || age > 4.2) continue;
+          if (age < 0 || age > 4.8) continue;
           const dist = Math.abs(col - rp.cx);
           const front = age * (cols * 0.14);
           const ring = Math.exp(-((dist - front) * (dist - front)) / 18);
@@ -207,14 +210,14 @@
       function spawnSplash(cx: number, cy: number, count: number, power: number) {
         if (prefersReducedMotion) return;
         for (let i = 0; i < count; i++) {
-          if (particles.length >= 90) break;
+          if (particles.length >= 110) break;
           particles.push({
             x: cx + (Math.random() - 0.5) * 8,
             y: cy + (Math.random() - 0.5) * 1.2,
             vx: (Math.random() - 0.5) * 9 * power,
-            vy: -(9 + Math.random() * 15) * power,
+            vy: -(11 + Math.random() * 16) * power,
             life: 0,
-            maxLife: 1.0 + Math.random() * 1.1,
+            maxLife: 0.9 + Math.random() * 0.9,
             charIdx: Math.floor(Math.random() * SPRAY_CHARS.length),
           });
         }
@@ -230,10 +233,10 @@
           }
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vy += 17.5 * dt;
+          p.vy += 24 * dt;
         }
         for (let i = ripples.length - 1; i >= 0; i--) {
-          if (simTime - ripples[i].birth > 4.2) {
+          if (simTime - ripples[i].birth > 4.8) {
             ripples.splice(i, 1);
           }
         }
@@ -258,7 +261,7 @@
 
         // Anchor breach slightly right of center on wide desktop where main content sits
         const anchorX = viewW >= 961 ? cols * 0.59 : cols * 0.50;
-        const spanX = cols * (viewW >= 961 ? 0.30 : 0.38);
+        const spanX = cols * (viewW >= 961 ? 0.34 : 0.40);
         const startX = anchorX - dir * (spanX * 0.5);
         const endX = anchorX + dir * (spanX * 0.5);
 
@@ -270,41 +273,44 @@
         let whaleY = waterBase + whaleRows * 0.68;
         let whaleAngle = 0;
 
-        if (p < 0.12) {
+        if (p < SWELL_END) {
           // Rising swell before the breach
-          const q = p / 0.12;
+          const q = p / SWELL_END;
           bulgeX = startX;
-          bulgeAmp = Math.sin(q * Math.PI) * 1.4;
-          if (!prefersReducedMotion && t - lastSplashEmit > 0.22 && q > 0.4) {
+          bulgeAmp = Math.sin(q * Math.PI) * 1.45;
+          if (!prefersReducedMotion && t - lastSplashEmit > 0.14 && q > 0.45) {
             lastSplashEmit = t;
             spawnSplash(startX, waterBase - 0.5, 2, 0.45);
           }
-        } else if (p < 0.86) {
-          // Breach -> apex -> dive arc back into the waves
+        } else if (p < BREACH_END) {
+          // Parabolic gravity breach -> apex hang -> accelerated dive back into the waves
           whaleActive = true;
-          const u = (p - 0.12) / 0.74;
-          const arc = Math.sin(u * Math.PI);
+          const u = (p - SWELL_END) / (BREACH_END - SWELL_END);
+          const arc = 4 * u * (1 - u);
+          const jumpHeight = whaleRows * 1.72;
           whaleX = startX + (endX - startX) * u;
-          whaleY = waterBase + whaleRows * 0.68 - arc * (whaleRows * 1.72);
-          whaleAngle = (1 - 2 * u) * 0.52;
+          whaleY = waterBase + whaleRows * 0.68 - arc * jumpHeight;
+          const dxPx = Math.max(1, Math.abs(endX - startX) * cellW);
+          const dyUpPx = 4 * (1 - 2 * u) * jumpHeight * cellH;
+          whaleAngle = Math.max(-0.68, Math.min(0.68, Math.atan2(dyUpPx * 0.22, dxPx)));
 
-          if (u > 0.04 && u < 0.12 && lastRiseRipple !== cycleIdx) {
+          if (u > 0.03 && u < 0.14 && lastRiseRipple !== cycleIdx) {
             lastRiseRipple = cycleIdx;
-            ripples.push({ cx: whaleX, birth: t, strength: 1.0 });
-            spawnSplash(whaleX, waterBase - 0.4, 16, 1.0);
+            ripples.push({ cx: whaleX, birth: t, strength: 1.05 });
+            spawnSplash(whaleX, waterBase - 0.4, 18, 1.05);
           }
-          if (u > 0.12 && u < 0.34 && !prefersReducedMotion && t - lastSplashEmit > 0.14) {
+          if (u > 0.10 && u < 0.32 && !prefersReducedMotion && t - lastSplashEmit > 0.09) {
             lastSplashEmit = t;
-            spawnSplash(whaleX - dir * whaleCols * 0.1, waterBase - 0.4, 5, 0.72);
+            spawnSplash(whaleX - dir * whaleCols * 0.1, waterBase - 0.4, 5, 0.75);
           }
-          if (u > 0.70 && u < 0.84 && !prefersReducedMotion && t - lastSplashEmit > 0.12) {
+          if (u > 0.76 && u < 0.88 && !prefersReducedMotion && t - lastSplashEmit > 0.08) {
             lastSplashEmit = t;
-            spawnSplash(whaleX + dir * whaleCols * 0.1, waterBase - 0.3, 6, 0.88);
+            spawnSplash(whaleX + dir * whaleCols * 0.1, waterBase - 0.3, 6, 0.92);
           }
-          if (u > 0.78 && u < 0.88 && lastDiveRipple !== cycleIdx) {
+          if (u > 0.82 && u < 0.93 && lastDiveRipple !== cycleIdx) {
             lastDiveRipple = cycleIdx;
-            ripples.push({ cx: whaleX + dir * whaleCols * 0.06, birth: t, strength: 1.25 });
-            spawnSplash(whaleX + dir * whaleCols * 0.06, waterBase - 0.4, 18, 1.12);
+            ripples.push({ cx: whaleX + dir * whaleCols * 0.08, birth: t, strength: 1.45 });
+            spawnSplash(whaleX + dir * whaleCols * 0.08, waterBase - 0.4, 24, 1.25);
           }
         }
 
@@ -430,7 +436,7 @@
       }
 
       let lastFrameTime = 0;
-      let simTime = prefersReducedMotion ? CYCLE_SECONDS * 0.48 : 1.2;
+      let simTime = prefersReducedMotion ? APEX_TIME : 0.3;
 
       function loop(now: number) {
         if (isHidden) {
@@ -440,8 +446,8 @@
         }
         if (!lastFrameTime) lastFrameTime = now;
         const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
-        // Throttle to ~20 fps for calm texture and low CPU usage
-        if (dt >= 0.05) {
+        // Throttle to ~30 fps for smooth parabolic motion and low CPU usage
+        if (dt >= 0.033) {
           lastFrameTime = now;
           simTime += dt;
           updateParticles(dt);

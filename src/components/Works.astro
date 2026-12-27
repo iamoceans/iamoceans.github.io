@@ -663,12 +663,12 @@ const icons: Record<string, string> = {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 7px;
   }
 
   .works-dot {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     padding: 0;
     border: 0;
     border-radius: var(--r-pill);
@@ -678,8 +678,8 @@ const icons: Record<string, string> = {
   }
 
   .works-dot[aria-selected="true"] {
-    width: 24px;
-    background: var(--accent-2, var(--blue));
+    width: 18px;
+    background: color-mix(in srgb, var(--text) 72%, transparent);
   }
 
   @media (max-width: 680px) {
