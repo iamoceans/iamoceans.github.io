@@ -28,40 +28,6 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
   <div class="rail-cover">
     <img src={withBase(profile.coverImage)} alt="" fetchpriority="high" decoding="async" />
     <div class="rail-cover-scrim" aria-hidden="true"></div>
-    <div class="rail-actions">
-      <a
-        id="lang-toggle"
-        class="rail-lang-btn"
-        href={withBase(ui.switchLangHref)}
-        aria-label={ui.switchLangAria}
-      >
-        {ui.switchLangLabel}
-      </a>
-      <button
-        id="theme-toggle"
-        class="rail-theme-btn"
-        type="button"
-        aria-label={ui.themeToDark}
-        data-label-dark={ui.themeToDark}
-        data-label-light={ui.themeToLight}
-        aria-pressed="false"
-      >
-        <svg class="theme-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        </svg>
-        <svg class="theme-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" />
-          <line x1="12" y1="2" x2="12" y2="5" />
-          <line x1="12" y1="19" x2="12" y2="22" />
-          <line x1="4.22" y1="4.22" x2="6.34" y2="6.34" />
-          <line x1="17.66" y1="17.66" x2="19.78" y2="19.78" />
-          <line x1="2" y1="12" x2="5" y2="12" />
-          <line x1="19" y1="12" x2="22" y2="12" />
-          <line x1="4.22" y1="19.78" x2="6.34" y2="17.66" />
-          <line x1="17.66" y1="6.34" x2="19.78" y2="4.22" />
-        </svg>
-      </button>
-    </div>
   </div>
 
   <div class="rail-body">
@@ -215,70 +181,6 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
       transparent 45%,
       color-mix(in srgb, var(--surface) 88%, transparent) 100%
     );
-  }
-
-  .rail-actions {
-    position: absolute;
-    inset-block-start: 12px;
-    inset-inline-end: 12px;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .rail-lang-btn,
-  .rail-theme-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 40px;
-    border: 1px solid var(--glass-border);
-    border-radius: var(--r-pill);
-    background: var(--glass-bg);
-    color: var(--text);
-    -webkit-backdrop-filter: saturate(200%) blur(20px);
-    backdrop-filter: saturate(200%) blur(20px);
-    box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
-    cursor: pointer;
-    transition: transform .2s var(--ease), background-color .2s var(--ease);
-  }
-
-  .rail-lang-btn {
-    padding-inline: 14px;
-    font-family: var(--font-mono);
-    font-size: .78125rem;
-    font-weight: 600;
-    letter-spacing: .04em;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .rail-theme-btn {
-    width: 40px;
-  }
-
-  .rail-lang-btn:hover,
-  .rail-theme-btn:hover {
-    transform: translateY(-1px);
-    background: var(--surface);
-  }
-
-  .theme-icon {
-    width: 18px;
-    height: 18px;
-  }
-
-  .theme-sun {
-    display: none;
-  }
-
-  :global([data-theme="dark"]) .theme-sun {
-    display: block;
-  }
-
-  :global([data-theme="dark"]) .theme-moon {
-    display: none;
   }
 
   .rail-body {
@@ -488,15 +390,6 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
   }
 
   @media (max-width: 600px) {
-    .rail-lang-btn,
-    .rail-theme-btn {
-      height: 44px;
-    }
-
-    .rail-theme-btn {
-      width: 44px;
-    }
-
     .rail-nav {
       display: none;
     }

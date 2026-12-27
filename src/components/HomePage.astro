@@ -6,17 +6,58 @@ import ExperienceSection from './ExperienceSection.astro';
 import Works from './Works.astro';
 import OpenSourceSection from './OpenSourceSection.astro';
 import NowSection from './NowSection.astro';
-import type { Locale } from '../data/profile';
+import { getSiteContent, type Locale } from '../data/profile';
 
 interface Props {
   lang?: Locale;
 }
 
 const { lang = 'zh' } = Astro.props;
+const { ui } = getSiteContent(lang);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : path);
 ---
 
 <Layout lang={lang}>
   <div class="workspace">
+    <div class="workspace-controls">
+      <div class="control-pill">
+        <a
+          id="lang-toggle"
+          class="control-btn control-lang"
+          href={withBase(ui.switchLangHref)}
+          aria-label={ui.switchLangAria}
+        >
+          {ui.switchLangLabel}
+        </a>
+        <span class="control-sep" aria-hidden="true"></span>
+        <button
+          id="theme-toggle"
+          class="control-btn control-theme"
+          type="button"
+          aria-label={ui.themeToDark}
+          data-label-dark={ui.themeToDark}
+          data-label-light={ui.themeToLight}
+          aria-pressed="false"
+        >
+          <svg class="theme-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="theme-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <line x1="12" y1="2" x2="12" y2="5" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+            <line x1="4.22" y1="4.22" x2="6.34" y2="6.34" />
+            <line x1="17.66" y1="17.66" x2="19.78" y2="19.78" />
+            <line x1="2" y1="12" x2="5" y2="12" />
+            <line x1="19" y1="12" x2="22" y2="12" />
+            <line x1="4.22" y1="19.78" x2="6.34" y2="17.66" />
+            <line x1="17.66" y1="6.34" x2="19.78" y2="4.22" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
     <ProfileRail lang={lang} />
     <div class="workspace-main">
       <StackSection lang={lang} />
@@ -39,6 +80,82 @@ const { lang = 'zh' } = Astro.props;
     padding-inline: clamp(16px, 3vw, 28px);
   }
 
+  .workspace-controls {
+    justify-self: end;
+    margin-block-end: -14px;
+  }
+
+  .control-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 2px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    border: 1px solid var(--sep);
+    box-shadow: 0 1px 2px rgba(17, 24, 39, .04);
+  }
+
+  :global([data-theme="dark"]) .control-pill {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
+  }
+
+  .control-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color .18s var(--ease), color .18s var(--ease);
+  }
+
+  .control-btn:hover {
+    background: var(--fill);
+    color: var(--text);
+  }
+
+  .control-lang {
+    padding-inline: 10px;
+    font-family: var(--font-mono);
+    font-size: .71875rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .control-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--sep);
+    flex: none;
+  }
+
+  .control-theme {
+    width: 28px;
+  }
+
+  .theme-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .theme-sun {
+    display: none;
+  }
+
+  :global([data-theme="dark"]) .theme-sun {
+    display: block;
+  }
+
+  :global([data-theme="dark"]) .theme-moon {
+    display: none;
+  }
+
   .workspace-main {
     display: grid;
     gap: clamp(36px, 4.5vw, 48px);
@@ -50,6 +167,39 @@ const { lang = 'zh' } = Astro.props;
       grid-template-columns: 320px minmax(0, 1fr);
       gap: clamp(24px, 3vw, 36px);
       padding-block: 32px 64px;
+    }
+
+    .workspace > :global(.profile-rail) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .workspace-main {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .workspace-controls {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      align-self: start;
+      z-index: 5;
+      margin-block-end: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .control-pill {
+      height: 36px;
+    }
+
+    .control-btn {
+      height: 30px;
+    }
+
+    .control-theme {
+      width: 32px;
     }
   }
 </style>
