@@ -1,5 +1,5 @@
 ---
-// 右侧作品展示区
+// 右侧作品展示区（半堆叠式卡片组）
 import { getSiteContent, type Locale } from '../data/profile';
 
 interface Props {
@@ -13,6 +13,8 @@ const icons: Record<string, string> = {
   database:
     '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
   gauge: '<path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  video:
+    '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="3" ry="3"/>',
 };
 ---
 
@@ -23,81 +25,244 @@ const icons: Record<string, string> = {
       <h2 class="section-title">{ui.works.title}</h2>
       <p class="section-lead">{ui.works.lead}</p>
     </div>
-    <span class="section-count">
-      {ui.works.countLabel(works.length)}
-    </span>
+
+    <div class="section-head-actions">
+      {works.length > 1 ? (
+        <span id="works-counter" class="section-count" aria-live="polite">1 / {works.length}</span>
+      ) : (
+        <span class="section-count">{ui.works.countLabel(works.length)}</span>
+      )}
+    </div>
   </header>
 
-  <div class:list={['works-grid', { 'works-grid--single': works.length === 1 }]}>
-    {works.map((work) => {
-      const isExternal = work.href.startsWith('http');
-      return (
-        <a
-          class="work-card"
-          href={work.href}
-          target={isExternal ? '_blank' : undefined}
-          rel={isExternal ? 'noopener noreferrer' : undefined}
-          aria-label={`${work.cta}：${work.title}`}
-        >
-          <div class="work-top">
-            <span class="work-icon" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                set:html={icons[work.icon]}
-              />
-            </span>
-            <div class="work-badges">
-              {work.meta && <span class="work-meta">{work.meta}</span>}
-              <span class="work-type">{work.category}</span>
-            </div>
-          </div>
-
-          <h3 class="work-title">{work.title}</h3>
-          <p class="work-desc">{work.description}</p>
-
-          <ul class="work-highlights">
-            {work.highlights.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-
-          <ul class="work-tags" aria-label={ui.works.techAria}>
-            {work.tech.map((tech) => (
-              <li>{tech}</li>
-            ))}
-          </ul>
-
-          <div class="work-foot">
-            {work.repoLabel && (
-              <span class="work-repo">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                </svg>
-                <span>github.com/{work.repoLabel}</span>
+  <div class="works-deck" tabindex="0" aria-roledescription="carousel" aria-label={ui.works.title}>
+    <div id="works-stage" class="works-stage" role="region" aria-label={ui.works.title}>
+      {works.map((work, index) => {
+        const isExternal = work.href.startsWith('http');
+        const initialPos = index < 3 ? String(index) : 'hidden';
+        return (
+          <a
+            class="work-card"
+            data-work-index={index}
+            data-stack-pos={initialPos}
+            href={work.href}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+            aria-label={`${work.cta}: ${work.title}`}
+            aria-hidden={index === 0 ? undefined : 'true'}
+            tabindex={index === 0 ? 0 : -1}
+          >
+            <div class="work-top">
+              <span class="work-icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  set:html={icons[work.icon]}
+                />
               </span>
-            )}
-            <span class="work-cta">
-              {work.cta}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 17L17 7" />
-                <path d="M7 7h10v10" />
-              </svg>
-            </span>
-          </div>
-        </a>
-      );
-    })}
+              <div class="work-badges">
+                {work.meta && <span class="work-meta">{work.meta}</span>}
+                <span class="work-type">{work.category}</span>
+              </div>
+            </div>
+
+            <h3 class="work-title">{work.title}</h3>
+            <p class="work-desc">{work.description}</p>
+
+            <ul class="work-highlights">
+              {work.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+
+            <ul class="work-tags" aria-label={ui.works.techAria}>
+              {work.tech.map((tech) => (
+                <li>{tech}</li>
+              ))}
+            </ul>
+
+            <div class="work-foot">
+              {work.repoLabel && (
+                <span class="work-repo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
+                  </svg>
+                  <span>github.com/{work.repoLabel}</span>
+                </span>
+              )}
+              <span class="work-cta">
+                {work.cta}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17L17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+
+    {works.length > 1 && (
+      <div class="works-controls">
+        <button
+          id="works-prev"
+          class="carousel-btn"
+          type="button"
+          aria-label={ui.works.prevLabel}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+
+        <div id="works-dots" class="works-dots" role="tablist" aria-label={ui.works.dotsAria}>
+          {works.map((_, index) => (
+            <button
+              class="works-dot"
+              type="button"
+              role="tab"
+              data-dot-index={index}
+              aria-label={ui.works.dotLabel(index + 1)}
+              aria-selected={index === 0 ? 'true' : 'false'}
+            />
+          ))}
+        </div>
+
+        <button
+          id="works-next"
+          class="carousel-btn"
+          type="button"
+          aria-label={ui.works.nextLabel}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+    )}
   </div>
 </section>
+
+<script>
+  const deck = document.querySelector<HTMLElement>('.works-deck');
+  const stage = document.getElementById('works-stage');
+  const prevBtn = document.getElementById('works-prev') as HTMLButtonElement | null;
+  const nextBtn = document.getElementById('works-next') as HTMLButtonElement | null;
+  const counterEl = document.getElementById('works-counter');
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('#works-dots .works-dot'));
+
+  if (stage) {
+    const cards = Array.from(stage.querySelectorAll<HTMLElement>('.work-card'));
+    const total = cards.length;
+    let activeIndex = 0;
+
+    const applyStack = (index: number) => {
+      activeIndex = ((index % total) + total) % total;
+      cards.forEach((card, i) => {
+        const offset = (i - activeIndex + total) % total;
+        const pos = offset < 3 ? String(offset) : 'hidden';
+        card.setAttribute('data-stack-pos', pos);
+        if (offset === 0) {
+          card.removeAttribute('aria-hidden');
+          card.setAttribute('tabindex', '0');
+        } else {
+          card.setAttribute('aria-hidden', 'true');
+          card.setAttribute('tabindex', '-1');
+        }
+      });
+      if (counterEl) {
+        counterEl.textContent = `${activeIndex + 1} / ${total}`;
+      }
+      dots.forEach((dot, i) => {
+        dot.setAttribute('aria-selected', String(i === activeIndex));
+      });
+    };
+
+    // Clicking a back card brings it to the front instead of opening its link immediately
+    cards.forEach((card, i) => {
+      card.addEventListener('click', (event) => {
+        if (i !== activeIndex) {
+          event.preventDefault();
+          applyStack(i);
+        }
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => applyStack(activeIndex - 1));
+    nextBtn?.addEventListener('click', () => applyStack(activeIndex + 1));
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => applyStack(i));
+    });
+
+    deck?.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        applyStack(activeIndex - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        applyStack(activeIndex + 1);
+      }
+    });
+
+    // Touch swipe support on mobile
+    let touchStartX = 0;
+    let touchStartY = 0;
+    stage.addEventListener(
+      'touchstart',
+      (event) => {
+        const touch = event.touches[0];
+        if (!touch) return;
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+      },
+      { passive: true }
+    );
+    stage.addEventListener(
+      'touchend',
+      (event) => {
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          applyStack(dx < 0 ? activeIndex + 1 : activeIndex - 1);
+        }
+      },
+      { passive: true }
+    );
+
+    // Debounced horizontal trackpad wheel gesture
+    let wheelLock = false;
+    stage.addEventListener(
+      'wheel',
+      (event) => {
+        if (wheelLock) return;
+        if (Math.abs(event.deltaX) > 24 && Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+          event.preventDefault();
+          wheelLock = true;
+          applyStack(event.deltaX > 0 ? activeIndex + 1 : activeIndex - 1);
+          window.setTimeout(() => {
+            wheelLock = false;
+          }, 360);
+        }
+      },
+      { passive: false }
+    );
+
+    applyStack(0);
+  }
+</script>
 
 <style>
   .workspace-section {
     scroll-margin-top: 24px;
+    min-width: 0;
   }
 
   .section-head {
@@ -110,6 +275,13 @@ const icons: Record<string, string> = {
 
   .section-head-main {
     min-width: 0;
+  }
+
+  .section-head-actions {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   .section-eyebrow {
@@ -153,39 +325,124 @@ const icons: Record<string, string> = {
     white-space: nowrap;
   }
 
-  .works-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+  .works-deck {
+    min-width: 0;
+    border-radius: var(--r-lg);
   }
 
-  .works-grid--single {
-    grid-template-columns: 1fr;
+  .works-deck:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 6px;
+  }
+
+  .works-stage {
+    display: grid;
+    grid-template-areas: "stack";
+    padding: 6px 80px 12px 0;
+    min-width: 0;
   }
 
   .work-card {
+    grid-area: stack;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    padding: 24px;
+    padding: 24px 26px;
     border-radius: var(--r-lg);
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    background: color-mix(in srgb, var(--surface) 97%, transparent);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     border: 1px solid var(--sep);
-    box-shadow: 0 1px 2px rgba(17, 24, 39, .03), 0 8px 24px rgba(17, 24, 39, .04);
     color: inherit;
     text-decoration: none;
-    transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s var(--ease);
+    transform-origin: right center;
+    will-change: transform, opacity;
+    transition: transform .36s var(--ease), opacity .32s var(--ease), box-shadow .32s var(--ease), border-color .22s var(--ease);
   }
 
-  .work-card:hover {
-    transform: translateY(-2px);
+  .work-card > * {
+    transition: filter .32s var(--ease), opacity .32s var(--ease);
+  }
+
+  /* Front active card */
+  .work-card[data-stack-pos="0"] {
+    z-index: 3;
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    border-color: var(--sep);
+    box-shadow: 0 2px 8px rgba(17, 24, 39, .04), 0 12px 28px rgba(17, 24, 39, .05);
+  }
+
+  .work-card[data-stack-pos="0"] > * {
+    filter: none;
+    opacity: 1;
+  }
+
+  .work-card[data-stack-pos="0"]:hover {
+    transform: translateX(0) translateY(-2px) scale(1);
     border-color: var(--sep-strong);
-    box-shadow: 0 4px 14px rgba(17, 24, 39, .06), 0 18px 36px rgba(17, 24, 39, .07);
+    box-shadow: 0 4px 14px rgba(17, 24, 39, .06), 0 18px 34px rgba(17, 24, 39, .07);
   }
 
-  :global([data-theme="dark"]) .work-card {
-    box-shadow: var(--card-shadow);
+  :global([data-theme="dark"]) .work-card[data-stack-pos="0"] {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .38), 0 16px 36px rgba(0, 0, 0, .42);
+  }
+
+  /* Second card: crisp outline, light optical blur on inner content */
+  .work-card[data-stack-pos="1"] {
+    z-index: 2;
+    opacity: .68;
+    transform: translateX(42px) scale(.935);
+    box-shadow: 0 2px 10px rgba(17, 24, 39, .04);
+    cursor: pointer;
+  }
+
+  .work-card[data-stack-pos="1"] > * {
+    filter: blur(1.6px);
+    opacity: .72;
+  }
+
+  .work-card[data-stack-pos="1"]:hover {
+    opacity: .88;
+    transform: translateX(48px) scale(.945);
+    border-color: var(--sep-strong);
+  }
+
+  .work-card[data-stack-pos="1"]:hover > * {
+    filter: blur(.6px);
+    opacity: .9;
+  }
+
+  /* Third card: deeper step back and stronger optical blur */
+  .work-card[data-stack-pos="2"] {
+    z-index: 1;
+    opacity: .42;
+    transform: translateX(76px) scale(.87);
+    box-shadow: 0 1px 6px rgba(17, 24, 39, .03);
+    cursor: pointer;
+  }
+
+  .work-card[data-stack-pos="2"] > * {
+    filter: blur(3px);
+    opacity: .45;
+  }
+
+  .work-card[data-stack-pos="2"]:hover {
+    opacity: .64;
+    transform: translateX(80px) scale(.885);
+    border-color: var(--sep-strong);
+  }
+
+  .work-card[data-stack-pos="2"]:hover > * {
+    filter: blur(1.8px);
+  }
+
+  /* Keep remaining cards hidden underneath until cycled into view */
+  .work-card[data-stack-pos="hidden"] {
+    z-index: 0;
+    opacity: 0;
+    transform: translateX(84px) scale(.84);
+    pointer-events: none;
   }
 
   .work-top {
@@ -193,7 +450,7 @@ const icons: Record<string, string> = {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-block-end: 16px;
+    margin-block-end: 14px;
   }
 
   .work-icon {
@@ -201,23 +458,23 @@ const icons: Record<string, string> = {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     border-radius: var(--r-md);
     background: var(--accent-soft, var(--blue-soft));
     color: var(--accent-ink, var(--blue));
   }
 
   .work-icon svg {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
   }
 
   .work-badges {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 8px;
+    gap: 6px;
   }
 
   .work-meta {
@@ -246,7 +503,7 @@ const icons: Record<string, string> = {
 
   .work-title {
     margin: 0 0 8px;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 650;
     line-height: 1.25;
     letter-spacing: -.02em;
@@ -255,16 +512,16 @@ const icons: Record<string, string> = {
   }
 
   .work-desc {
-    margin: 0 0 14px;
+    margin: 0 0 12px;
     color: var(--text-2);
-    font-size: .9375rem;
-    line-height: 1.6;
+    font-size: .90625rem;
+    line-height: 1.55;
   }
 
   .work-highlights {
     display: grid;
-    gap: 8px;
-    margin: 0 0 18px;
+    gap: 7px;
+    margin: 0 0 16px;
     padding: 0;
     list-style: none;
     flex: 1;
@@ -272,7 +529,7 @@ const icons: Record<string, string> = {
 
   .work-highlights li {
     position: relative;
-    padding-inline-start: 15px;
+    padding-inline-start: 14px;
     color: var(--text-2);
     font-size: .875rem;
     line-height: 1.55;
@@ -294,19 +551,19 @@ const icons: Record<string, string> = {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin: 0 0 20px;
+    margin: 0 0 16px;
     padding: 0;
     list-style: none;
   }
 
   .work-tags li {
-    padding: 5px 11px;
+    padding: 4px 10px;
     border-radius: var(--r-pill);
     background: var(--bg-alt);
     border: 1px solid var(--sep);
     color: var(--text-2);
     font-family: var(--font-mono);
-    font-size: .75rem;
+    font-size: .71875rem;
     font-weight: 500;
     line-height: 1.3;
     direction: ltr;
@@ -318,19 +575,19 @@ const icons: Record<string, string> = {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 16px;
+    gap: 8px 14px;
     margin-block-start: auto;
-    padding-block-start: 16px;
+    padding-block-start: 14px;
     border-block-start: 1px solid var(--sep);
   }
 
   .work-repo {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     color: var(--text-3);
     font-family: var(--font-mono);
-    font-size: .78125rem;
+    font-size: .75rem;
     direction: ltr;
     unicode-bidi: isolate;
     min-width: 0;
@@ -341,8 +598,8 @@ const icons: Record<string, string> = {
 
   .work-repo svg {
     flex: none;
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
   }
 
   .work-cta {
@@ -361,8 +618,68 @@ const icons: Record<string, string> = {
     transition: transform .2s var(--ease);
   }
 
-  .work-card:hover .work-cta svg {
+  .work-card[data-stack-pos="0"]:hover .work-cta svg {
     transform: translate(2px, -2px);
+  }
+
+  .works-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-block-start: 12px;
+  }
+
+  .carousel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    border: 1px solid var(--sep);
+    box-shadow: 0 1px 4px rgba(17, 24, 39, .04);
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color .18s var(--ease), transform .18s var(--ease), border-color .18s var(--ease);
+  }
+
+  .carousel-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .carousel-btn:hover {
+    background: var(--fill);
+    transform: translateY(-1px);
+  }
+
+  :global([data-theme="dark"]) .carousel-btn {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .38);
+  }
+
+  .works-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .works-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--sep-strong);
+    cursor: pointer;
+    transition: width .22s var(--ease), background-color .22s var(--ease);
+  }
+
+  .works-dot[aria-selected="true"] {
+    width: 24px;
+    background: var(--accent-2, var(--blue));
   }
 
   @media (max-width: 680px) {
@@ -372,12 +689,28 @@ const icons: Record<string, string> = {
       gap: 10px;
     }
 
-    .works-grid {
-      grid-template-columns: 1fr;
+    .works-stage {
+      padding: 6px 46px 12px 0;
     }
 
     .work-card {
       padding: 20px;
+    }
+
+    .work-card[data-stack-pos="1"] {
+      transform: translateX(24px) scale(.935);
+    }
+
+    .work-card[data-stack-pos="1"]:hover {
+      transform: translateX(28px) scale(.945);
+    }
+
+    .work-card[data-stack-pos="2"] {
+      transform: translateX(44px) scale(.87);
+    }
+
+    .work-card[data-stack-pos="2"]:hover {
+      transform: translateX(47px) scale(.885);
     }
 
     .work-top {

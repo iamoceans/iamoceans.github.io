@@ -21,7 +21,7 @@ export interface ContactItem {
 export interface WorkItem {
   category: string;
   meta?: string;
-  icon: 'database' | 'gauge';
+  icon: 'database' | 'gauge' | 'video';
   title: string;
   description: string;
   highlights: string[];
@@ -115,6 +115,10 @@ export interface SiteUI {
     lead: string;
     countLabel: (count: number) => string;
     techAria: string;
+    prevLabel: string;
+    nextLabel: string;
+    dotsAria: string;
+    dotLabel: (index: number) => string;
   };
   opensource: {
     eyebrow: string;
@@ -202,6 +206,10 @@ export const siteContent: Record<Locale, SiteContent> = {
         lead: '独立设计与开源维护的 AI-Native 数据分析平台及日常效率工具。',
         countLabel: (count) => `${count} ${count === 1 ? 'Project' : 'Projects'}`,
         techAria: '技术栈',
+        prevLabel: '上一个作品',
+        nextLabel: '下一个作品',
+        dotsAria: '作品分页指示器',
+        dotLabel: (index) => `查看第 ${index} 个作品`,
       },
       opensource: {
         eyebrow: 'OPEN SOURCE / 04',
@@ -221,7 +229,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       name: 'Ocean',
       role: 'DATA × AI ENGINEER',
       motto: '「勇气是人类的赞歌」',
-      bio: '专注 Data Engineering × Analytics × AI，拥有大型湖仓与实时数据平台架构及性能调优经验；持续探索 AI-Native 数据研发工具与 Agent 系统，并参与 Apache 开源社区贡献。',
+      bio: '专注 Data Engineering × Analytics × AI，拥有大型湖仓架构、实时分析与数据治理实践经验；正在将 AI-Native 工具链与受控 Agent 落地到真实的数据研发与分析场景，参与 Apache 开源社区并持续分享工程实践。',
       coverImage: SHARED_COVER,
       avatarImage: SHARED_AVATAR,
     },
@@ -331,6 +339,23 @@ export const siteContent: Record<Locale, SiteContent> = {
         repoUrl: 'https://github.com/iamoceans/gemini-quota-hud/tree/main',
         repoLabel: 'iamoceans/gemini-quota-hud',
       },
+      {
+        category: 'CLI · Agent Skill',
+        meta: 'Python · yt-dlp · ffmpeg',
+        icon: 'video',
+        title: 'Video Downloader',
+        description: '单入口下载抖音、B站、YouTube 与 X 公开视频的 Python CLI 及 Agent Skill，输出结构化 JSON 并自动校验成片。',
+        highlights: [
+          '抖音走移动端分享页 SSR 与播放直链，免 Cookie 探测多档流并按体积优选最优画质',
+          'B站 / YouTube / X 封装 yt-dlp 与 ffmpeg 合并音视频，支持 --dry-run、清晰度上限与自有 Cookie 登录态',
+          '仅依赖 Python 标准库（非抖音平台配合 yt-dlp/ffmpeg），下载后自动执行 ffprobe 与 SHA-256 校验，可选全片解码',
+        ],
+        tech: ['Python', 'Agent Skill', 'yt-dlp', 'ffmpeg'],
+        cta: '查看 GitHub 仓库',
+        href: 'https://github.com/iamoceans/video-downloader',
+        repoUrl: 'https://github.com/iamoceans/video-downloader',
+        repoLabel: 'iamoceans/video-downloader',
+      },
     ],
     openSourceContributions: [
       {
@@ -430,6 +455,10 @@ export const siteContent: Record<Locale, SiteContent> = {
         lead: 'Independently designed and maintained AI-Native analytics platform and developer productivity tools.',
         countLabel: (count) => `${count} ${count === 1 ? 'Project' : 'Projects'}`,
         techAria: 'Tech stack',
+        prevLabel: 'Previous project',
+        nextLabel: 'Next project',
+        dotsAria: 'Project pagination',
+        dotLabel: (index) => `View project ${index}`,
       },
       opensource: {
         eyebrow: 'OPEN SOURCE / 04',
@@ -449,7 +478,7 @@ export const siteContent: Record<Locale, SiteContent> = {
       name: 'Ocean',
       role: 'DATA × AI ENGINEER',
       motto: '"Courage is the hymn of humanity."',
-      bio: 'Focused on Data Engineering × Analytics × AI, with hands-on experience in large-scale lakehouse platforms, real-time analytics, and query optimization. Building AI-Native data tooling and agent workflows while contributing to Apache open-source projects.',
+      bio: 'Focused on Data Engineering × Analytics × AI, with hands-on experience in large-scale lakehouse architectures, real-time analytics, and data governance. Building AI-Native data tooling and governed agent workflows for real data engineering scenarios, contributing to Apache open source, and sharing engineering notes.',
       coverImage: SHARED_COVER,
       avatarImage: SHARED_AVATAR,
     },
@@ -558,6 +587,23 @@ export const siteContent: Record<Locale, SiteContent> = {
         href: 'https://github.com/iamoceans/gemini-quota-hud/tree/main',
         repoUrl: 'https://github.com/iamoceans/gemini-quota-hud/tree/main',
         repoLabel: 'iamoceans/gemini-quota-hud',
+      },
+      {
+        category: 'CLI · Agent Skill',
+        meta: 'Python · yt-dlp · ffmpeg',
+        icon: 'video',
+        title: 'Video Downloader',
+        description: 'A unified Python CLI and Agent Skill for downloading public videos from Douyin, Bilibili, YouTube, and X with structured JSON output and media verification.',
+        highlights: [
+          'Cookie-free Douyin extraction via mobile share-page SSR and direct play endpoints, probing multiple ratios to select the largest stream',
+          'Wraps yt-dlp and ffmpeg for Bilibili, YouTube, and X with --dry-run format listing, resolution caps, and optional user browser cookies',
+          'Uses Python standard library only (plus yt-dlp/ffmpeg for non-Douyin sites), running ffprobe and SHA-256 checks with optional full-decode verification',
+        ],
+        tech: ['Python', 'Agent Skill', 'yt-dlp', 'ffmpeg'],
+        cta: 'View on GitHub',
+        href: 'https://github.com/iamoceans/video-downloader',
+        repoUrl: 'https://github.com/iamoceans/video-downloader',
+        repoLabel: 'iamoceans/video-downloader',
       },
     ],
     openSourceContributions: [
