@@ -79,6 +79,17 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
       <p class="rail-bio">{profile.bio}</p>
     </div>
 
+    <nav class="rail-nav" aria-label={ui.mainNavAria}>
+      {ui.navItems.map((item) => (
+        <a href={`#${item.id}`} data-nav-target={item.id}>
+          <span class="nav-label">{item.label}</span>
+          <span class="nav-meta">{item.meta}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="rail-divider" role="presentation"></div>
+
     <div class="rail-contacts" aria-label={ui.contactsAria}>
       {contacts.map((contact) => {
         const isCopy = Boolean(contact.copy);
@@ -117,17 +128,6 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
       })}
       {hasCopy && <p class="copy-status" role="status" aria-live="polite"></p>}
     </div>
-
-    <div class="rail-divider" role="presentation"></div>
-
-    <nav class="rail-nav" aria-label={ui.mainNavAria}>
-      {ui.navItems.map((item) => (
-        <a href={`#${item.id}`} data-nav-target={item.id}>
-          <span class="nav-label">{item.label}</span>
-          <span class="nav-meta">{item.meta}</span>
-        </a>
-      ))}
-    </nav>
   </div>
 </aside>
 
@@ -375,6 +375,7 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
   .rail-nav {
     display: grid;
     gap: 4px;
+    margin-block-end: 14px;
   }
 
   .rail-nav a {
@@ -412,7 +413,7 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
 
   .rail-divider {
     border-block-start: 1px solid var(--sep);
-    margin-block: 12px;
+    margin-block: 0 12px;
   }
 
   .rail-contacts {
@@ -578,11 +579,12 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
     }
 
     .rail-divider {
-      margin-block: 10px;
+      margin-block: 0 8px;
     }
 
     .rail-nav {
       gap: 2px;
+      margin-block-end: 10px;
     }
 
     .rail-nav a {
@@ -605,7 +607,6 @@ const withBase = (path: string) => (path.startsWith('/') ? `${base}${path}` : pa
       width: 30px;
     }
 
-    .rail-divider,
     .rail-nav {
       display: none;
     }
