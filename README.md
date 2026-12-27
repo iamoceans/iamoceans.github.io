@@ -20,4 +20,4 @@ npm run preview
 
 ## 自动部署
 
-每次推送到 `main` 分支后，GitHub Actions 会自动执行 `npm ci` 与 `npm run build`，并将 `dist/` 发布到 GitHub Pages。
+每次推送到 `main` 分支后，GitHub Actions 会自动执行 `npm install --no-audit --no-fund` 与 `npm run build`，并将 `dist/` 发布到 GitHub Pages。
