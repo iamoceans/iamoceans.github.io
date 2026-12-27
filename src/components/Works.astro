@@ -328,6 +328,7 @@ const icons: Record<string, string> = {
   .works-deck {
     min-width: 0;
     border-radius: var(--r-lg);
+    overflow-x: clip;
   }
 
   .works-deck:focus-visible {
@@ -337,6 +338,7 @@ const icons: Record<string, string> = {
 
   .works-stage {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "stack";
     padding: 6px 80px 12px 0;
     min-width: 0;
@@ -347,6 +349,9 @@ const icons: Record<string, string> = {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    width: 100%;
+    overflow-wrap: anywhere;
     padding: 24px 26px;
     border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--surface) 97%, transparent);
@@ -450,6 +455,7 @@ const icons: Record<string, string> = {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    min-width: 0;
     margin-block-end: 14px;
   }
 
@@ -475,6 +481,7 @@ const icons: Record<string, string> = {
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 6px;
+    min-width: 0;
   }
 
   .work-meta {
@@ -576,6 +583,7 @@ const icons: Record<string, string> = {
     align-items: center;
     justify-content: space-between;
     gap: 8px 14px;
+    min-width: 0;
     margin-block-start: auto;
     padding-block-start: 14px;
     border-block-start: 1px solid var(--sep);
@@ -591,6 +599,7 @@ const icons: Record<string, string> = {
     direction: ltr;
     unicode-bidi: isolate;
     min-width: 0;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -690,7 +699,7 @@ const icons: Record<string, string> = {
     }
 
     .works-stage {
-      padding: 6px 46px 12px 0;
+      padding: 6px 26px 12px 0;
     }
 
     .work-card {
@@ -698,23 +707,33 @@ const icons: Record<string, string> = {
     }
 
     .work-card[data-stack-pos="1"] {
-      transform: translateX(24px) scale(.935);
+      transform: translateX(13px) scale(.95);
     }
 
     .work-card[data-stack-pos="1"]:hover {
-      transform: translateX(28px) scale(.945);
+      transform: translateX(16px) scale(.955);
     }
 
     .work-card[data-stack-pos="2"] {
-      transform: translateX(44px) scale(.87);
+      transform: translateX(24px) scale(.90);
     }
 
     .work-card[data-stack-pos="2"]:hover {
-      transform: translateX(47px) scale(.885);
+      transform: translateX(26px) scale(.91);
+    }
+
+    .work-card[data-stack-pos="hidden"] {
+      transform: translateX(28px) scale(.88);
     }
 
     .work-top {
       align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .work-card {
+      padding: 18px;
     }
   }
 </style>

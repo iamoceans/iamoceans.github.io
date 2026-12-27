@@ -329,7 +329,7 @@ export const siteContent: Record<Locale, SiteContent> = {
         title: 'Gemini Quota HUD',
         description: '在 Gemini Web 界面右下角叠加轻量可拖动悬浮条，实时显示 5 小时滚动窗口剩余额度、每周配额与重置倒计时。',
         highlights: [
-          '同源复用当前 Gemini 登录态，无需 Cookie 或 API Key，不向任何第三方服务器发送数据',
+          '复用当前 Gemini 登录态，无需手动配置 Cookie 或 API Key，不向任何第三方服务器发送数据',
           '实时展示 5 小时短周期与 7 天每周额度及秒级倒计时，对话生成结束后自动刷新，支持多账号分账户缓存',
           'Shadow DOM 样式隔离并自适应明暗主题，支持拖动悬浮位置、剩余/已用切换与原始响应诊断',
         ],
@@ -578,7 +578,7 @@ export const siteContent: Record<Locale, SiteContent> = {
         title: 'Gemini Quota HUD',
         description: 'A lightweight draggable overlay for Gemini Web that tracks your remaining 5-hour rolling quota, weekly usage limit, and live reset countdowns.',
         highlights: [
-          'Reuses the active same-origin Gemini session with zero cookies, API keys, or third-party servers involved',
+          'Uses your existing same-origin Gemini session—no manual cookie setup or API keys required, and no data sent to third-party servers',
           'Displays 5-hour and 7-day quotas with per-second countdowns, auto-refreshes after responses, and caches per account',
           'Shadow DOM style isolation with adaptive light/dark themes, draggable positioning, remaining/used toggle, and raw response diagnostics',
         ],
