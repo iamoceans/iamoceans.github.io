@@ -85,7 +85,8 @@ const tabIcons: Record<string, string> = {
       <slot />
     </main>
 
-    <nav class="glass-pill bottom-tabs" aria-label={ui.mobileNavAria}>
+    <div class="scroll-edge-bottom" aria-hidden="true"></div>
+    <nav class="glass-surface bottom-tabs" aria-label={ui.mobileNavAria}>
       {ui.bottomTabs.map((tab) => (
         <a href={`#${tab.id}`} data-nav-target={tab.id}>
           <svg
@@ -236,16 +237,6 @@ const tabIcons: Record<string, string> = {
     transform: none;
   }
 
-  .glass-pill {
-    pointer-events: auto;
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: saturate(200%) blur(26px);
-    backdrop-filter: saturate(200%) blur(26px);
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0 var(--glass-edge), var(--glass-shadow);
-    border-radius: var(--r-pill);
-  }
-
   .home-main {
     position: relative;
     z-index: 1;
@@ -254,11 +245,35 @@ const tabIcons: Record<string, string> = {
     background: transparent;
   }
 
+  .scroll-edge-bottom,
   .bottom-tabs {
     display: none;
   }
 
   @media (max-width: 600px) {
+    .scroll-edge-bottom {
+      display: block;
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 40;
+      height: calc(92px + env(safe-area-inset-bottom));
+      pointer-events: none;
+      background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--bg-alt) 82%, transparent) 0%,
+        transparent 100%
+      );
+    }
+
+    :global([data-theme="dark"]) .scroll-edge-bottom {
+      background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--bg) 82%, transparent) 0%,
+        transparent 100%
+      );
+    }
+
     .bottom-tabs {
       position: fixed;
       inset-inline: 12px;
@@ -269,6 +284,8 @@ const tabIcons: Record<string, string> = {
       gap: 4px;
       min-height: 56px;
       padding: 6px;
+      border-radius: var(--r-pill);
+      pointer-events: auto;
     }
 
     .bottom-tabs a {

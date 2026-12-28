@@ -230,9 +230,7 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
 
 <style>
   .profile-rail {
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background: var(--card-bg);
     border: 1px solid var(--sep);
     border-radius: var(--r-lg);
     overflow: hidden;
@@ -328,6 +326,7 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
   }
 
   .control-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -667,6 +666,21 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
 
     .control-theme {
       width: 30px;
+    }
+
+    /* Expand touch targets to 44px without enlarging the compact pill */
+    .control-lang::after {
+      content: '';
+      position: absolute;
+      inset-block: -8px;
+      inset-inline: -10px 0;
+    }
+
+    .control-theme::after {
+      content: '';
+      position: absolute;
+      inset-block: -8px;
+      inset-inline: 0 -14px;
     }
 
     .rail-nav {

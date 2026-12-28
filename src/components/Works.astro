@@ -332,7 +332,7 @@ const icons: Record<string, string> = {
   }
 
   .works-deck:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--accent-2);
     outline-offset: 6px;
   }
 
@@ -354,9 +354,7 @@ const icons: Record<string, string> = {
     overflow-wrap: anywhere;
     padding: 24px 26px;
     border-radius: var(--r-lg);
-    background: color-mix(in srgb, var(--surface) 97%, transparent);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background: var(--card-bg-dense);
     border: 1px solid var(--sep);
     color: inherit;
     text-decoration: none;
@@ -642,6 +640,7 @@ const icons: Record<string, string> = {
   }
 
   .carousel-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -654,6 +653,12 @@ const icons: Record<string, string> = {
     color: var(--text);
     cursor: pointer;
     transition: background-color .18s var(--ease), transform .18s var(--ease), border-color .18s var(--ease);
+  }
+
+  .carousel-btn::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
   }
 
   .carousel-btn svg {
@@ -678,6 +683,7 @@ const icons: Record<string, string> = {
   }
 
   .works-dot {
+    position: relative;
     width: 6px;
     height: 6px;
     padding: 0;
@@ -686,6 +692,14 @@ const icons: Record<string, string> = {
     background: var(--sep-strong);
     cursor: pointer;
     transition: width .22s var(--ease), background-color .22s var(--ease);
+  }
+
+  /* Expand vertical and horizontal hit area to meet 44px touch guidance */
+  .works-dot::after {
+    content: '';
+    position: absolute;
+    inset-block: -19px;
+    inset-inline: -3px;
   }
 
   .works-dot[aria-selected="true"] {
