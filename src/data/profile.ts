@@ -283,9 +283,9 @@ export const siteContent: Record<Locale, SiteContent> = {
         category: '消费级产品 · 数据与 AI 研发',
         title: 'AI-Native 数据研发与实时数据体系',
         summary: '负责多款全球化消费级产品的数据工程与分析交付，覆盖核心增长、商业化变现指标治理、性能调优与 AI 研发提效。',
-        metrics: ['核心日报 10× 加速', '观察窗累计耗时 -60.8%', '跨业务线实时监控'],
+        metrics: ['核心日报 10× 加速', '累计执行耗时降低约 60%', '跨业务线实时监控'],
         highlights: [
-          '搭建面向千级任务的批量 SQL 诊断与等价改写流水线，完成 500+ 份报表巡检筛选与高优任务生产替换，核心日报由 100 分钟降至 10 分钟，稳定观察窗内日累计耗时下降 60.8%',
+          '搭建面向千级任务的批量 SQL 诊断与等价改写流水线，完成数百份报表的批量巡检与筛选，并在生产环境替换高优先级任务的 SQL，核心日报由 100 分钟降至 10 分钟，稳定观察窗内日累计执行耗时降低约 60%',
           '搭建跨业务线 Kafka / Flink / Doris 监控体系，联动消费积压、检查点与下游写入，识别缺失预期作业与检查点停滞异常',
           '自研面向工程师与 Agent 共用的数据研发 CLI 工具链，上线主动巡检排障 Agent，并完成受控业务自助问数助手灰度试点',
         ],
@@ -532,9 +532,9 @@ export const siteContent: Record<Locale, SiteContent> = {
         category: 'Consumer Apps · Data & AI Engineering',
         title: 'AI-Native Data Workflows & Real-Time Observability',
         summary: 'Lead data engineering and analytics delivery for global consumer apps across growth, monetization metric governance, performance tuning, and AI-assisted development.',
-        metrics: ['10× Core Job Speedup', '-60.8% Daily Runtime', 'Cross-Line Streaming Monitor'],
+        metrics: ['10× Core Job Speedup', '~60% Lower Daily Runtime', 'Cross-Line Streaming Monitor'],
         highlights: [
-          'Built a batch SQL diagnosis and equivalence-rewrite pipeline for 1,000+ scheduled jobs, screening 500+ reports and shipping high-priority rewrites to production—cutting a core daily job from 100 min to 10 min and reducing total daily runtime by 60.8% over a full observation window',
+          'Built a batch SQL diagnosis and equivalence-rewrite pipeline for 1,000+ scheduled jobs, screening hundreds of reports and shipping high-priority rewrites to production—cutting a core daily job from 100 min to 10 min and reducing total daily runtime by about 60% over a full observation window',
           'Built cross-line Kafka / Flink / Doris monitoring combining consumer lag, checkpoints, and sink writes to catch missing expected jobs and stalled checkpoints',
           'Built a shared CLI toolchain for engineers and agents, shipped proactive failure/delay triage agents, and piloted a governed self-service analytics assistant',
         ],
