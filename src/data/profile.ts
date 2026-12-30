@@ -14,7 +14,7 @@ export interface ContactItem {
   icon: 'mail' | 'github' | 'linkedin' | 'chat' | 'book';
   href: string;
   value: string;
-  hint: string;
+  hint?: string;
   copy?: boolean;
 }
 
@@ -239,21 +239,18 @@ export const siteContent: Record<Locale, SiteContent> = {
         icon: 'mail',
         href: 'mailto:northoceanus@gmail.com',
         value: 'northoceanus@gmail.com',
-        hint: '发邮件',
       },
       {
         name: 'GitHub',
         icon: 'github',
         href: 'https://github.com/iamoceans',
         value: '@iamoceans',
-        hint: '主页',
       },
       {
         name: 'LinkedIn',
         icon: 'linkedin',
         href: 'https://www.linkedin.com/in/xiang-li-29b9151a4/',
         value: 'Xiang Li',
-        hint: '履历',
       },
     ],
     skillGroups: [
@@ -494,21 +491,18 @@ export const siteContent: Record<Locale, SiteContent> = {
         icon: 'mail',
         href: 'mailto:northoceanus@gmail.com',
         value: 'northoceanus@gmail.com',
-        hint: 'Send',
       },
       {
         name: 'GitHub',
         icon: 'github',
         href: 'https://github.com/iamoceans',
         value: '@iamoceans',
-        hint: 'Profile',
       },
       {
         name: 'LinkedIn',
         icon: 'linkedin',
         href: 'https://www.linkedin.com/in/xiang-li-29b9151a4/',
         value: 'Xiang Li',
-        hint: 'Resume',
       },
     ],
     skillGroups: [

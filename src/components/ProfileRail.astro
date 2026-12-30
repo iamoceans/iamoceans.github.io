@@ -134,7 +134,16 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
               <span class="contact-name">{contact.name}</span>
               <span class="contact-value">{contact.value}</span>
             </span>
-            <span class="contact-hint">{contact.hint}</span>
+            {isCopy ? (
+              contact.hint && <span class="contact-hint">{contact.hint}</span>
+            ) : (
+              <span class="contact-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 17L17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </span>
+            )}
           </Tag>
         );
       })}
@@ -552,6 +561,25 @@ const homeAria = lang === 'en' ? 'Back to homepage top' : '返回首页顶部';
     font-weight: 600;
     color: var(--accent-ink, var(--blue));
     white-space: nowrap;
+  }
+
+  .contact-arrow {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-3);
+    transition: color .2s var(--ease), transform .2s var(--ease);
+  }
+
+  .contact-arrow svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .contact-row:hover .contact-arrow {
+    color: var(--accent-ink, var(--blue));
+    transform: translate(2px, -2px);
   }
 
   .copy-status {
