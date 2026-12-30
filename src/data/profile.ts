@@ -364,9 +364,10 @@ export const siteContent: Record<Locale, SiteContent> = {
       {
         project: 'Apache Gravitino',
         badge: 'Contributor · v2.0.0',
-        role: 'Web V2 OAuth 认证刷新修复',
-        summary: '修复默认 OAuth 提供方的令牌定时刷新逻辑并补充回归测试，解决刷新失败导致的重复登录问题；PR #13380 已随 2.0.0 正式版发布，PR #15403 已回移至 1.3 维护分支。',
+        role: 'MCP Gateway 审计分析与 Web V2 认证修复',
+        summary: '在 Gravitino MCP Gateway 中设计与实现调用审计分析（按用户/服务/工具统计调用量、错误率与时延分位）及管理员闲置授权巡检接口（PR #66，含完整测试覆盖）；另在主仓修复默认 OAuth 提供方令牌定时刷新逻辑（PR #13380 随 v2.0.0 发布，PR #15403 回移至 1.3 维护分支）。',
         links: [
+          { label: 'MCP Gateway PR #66', href: 'https://github.com/apache/gravitino-mcp-gateway/pull/66' },
           { label: 'PR #13380', href: 'https://github.com/apache/gravitino/pull/13380' },
           { label: 'PR #15403', href: 'https://github.com/apache/gravitino/pull/15403' },
           { label: 'v2.0.0 Release', href: 'https://github.com/apache/gravitino/releases/tag/v2.0.0' },
@@ -396,7 +397,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     nowFocus: [
       '研究 AI Agent 执行数据任务时如何校验权限、记录操作、从失败中恢复并验证结果。',
       '在 Oceanus 中完善多源查询和指标定义，用可复现的场景评测分析结果。',
-      '参与 Apache Gravitino 与 Doris 社区，关注 MCP 工具调用审计、授权管理和数据连接器兼容性。',
+      '持续参与 Apache Gravitino（含 MCP Gateway 审计与治理）与 Doris 连接器社区贡献。',
       '学习概率论与统计推断，探索它们在实验分析和 AI Agent 评测中的应用。',
     ],
     wikiCard: {
@@ -618,9 +619,10 @@ export const siteContent: Record<Locale, SiteContent> = {
       {
         project: 'Apache Gravitino',
         badge: 'Contributor · v2.0.0',
-        role: 'Web V2 OAuth Token Refresh Fix',
-        summary: 'Fixed scheduled token refresh for the default OAuth provider and added regression tests to prevent forced re-logins. PR #13380 shipped in v2.0.0, and PR #15403 backported the fix to branch-1.3.',
+        role: 'MCP Gateway Audit Analytics & Web V2 OAuth Fix',
+        summary: 'Implemented usage analytics (per user/server/tool call volume, error rate, and latency percentiles) and admin unused-grant auditing endpoints in Gravitino MCP Gateway (PR #66, with full test coverage); also fixed default OAuth scheduled token refresh in core Web V2 (PR #13380 in v2.0.0, backported via PR #15403 to branch-1.3).',
         links: [
+          { label: 'MCP Gateway PR #66', href: 'https://github.com/apache/gravitino-mcp-gateway/pull/66' },
           { label: 'PR #13380', href: 'https://github.com/apache/gravitino/pull/13380' },
           { label: 'PR #15403', href: 'https://github.com/apache/gravitino/pull/15403' },
           { label: 'v2.0.0 Release', href: 'https://github.com/apache/gravitino/releases/tag/v2.0.0' },
@@ -650,7 +652,7 @@ export const siteContent: Record<Locale, SiteContent> = {
     nowFocus: [
       'Exploring permission checks, action auditing, failure recovery, and result verification when AI agents execute data workflows.',
       'Improving multi-source queries and versioned metric definitions in Oceanus, with reproducible scenarios for evaluating analysis quality.',
-      'Contributing to Apache Gravitino and Doris, focusing on MCP tool-usage auditing, access governance, and connector compatibility.',
+      'Continuing upstream contributions to Apache Gravitino (including MCP Gateway governance and auditing) and Apache Doris connectors.',
       'Studying probability and statistical inference for experimentation analysis and AI agent evaluation.',
     ],
     wikiCard: {
