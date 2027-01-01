@@ -21,7 +21,7 @@ export interface ContactItem {
 export interface WorkItem {
   category: string;
   meta?: string;
-  icon: 'database' | 'gauge' | 'video';
+  icon: 'database' | 'gauge' | 'video' | 'prism';
   title: string;
   description: string;
   highlights: string[];
@@ -323,6 +323,23 @@ export const siteContent: Record<Locale, SiteContent> = {
         repoLabel: 'iamoceans/ai-native-data-platform',
       },
       {
+        category: 'Antigravity 插件',
+        meta: 'MCP Apps · v1.0.0',
+        icon: 'prism',
+        title: 'Prism · Generative UI Plugin',
+        description: '为 Google Antigravity 打造的独立交互式 UI 插件，基于 MCP Apps（SEP-1865）在对话内直接渲染图表、表格、公式与互动组件，内置侧边栏 Studio 工作台。',
+        highlights: [
+          '内置 KPI 统计卡、可排序筛选表格、13 类 ECharts 图表、可拖拽数学函数图、Mermaid 流程图、KaTeX 公式、甘特图与随堂自测。',
+          '对话内联渲染与侧边栏 Studio 联动，支持卡片固定、历史回溯及 10 套原创中英双语模板预览。',
+          '将 ECharts、Mermaid 与 KaTeX 离线内联打包进自包含 ui://prism 资源以兼容严格 CSP，支持 Windows / macOS / Linux 零依赖运行。',
+        ],
+        tech: ['TypeScript', 'React', 'MCP Apps', 'ECharts', 'Mermaid', 'KaTeX'],
+        cta: '查看 GitHub 仓库',
+        href: 'https://github.com/iamoceans/agy-prism',
+        repoUrl: 'https://github.com/iamoceans/agy-prism',
+        repoLabel: 'iamoceans/agy-prism',
+      },
+      {
         category: '浏览器插件',
         meta: 'Chrome / Edge · v1.0.4',
         icon: 'gauge',
@@ -573,6 +590,23 @@ export const siteContent: Record<Locale, SiteContent> = {
         href: 'https://github.com/iamoceans/ai-native-data-platform',
         repoUrl: 'https://github.com/iamoceans/ai-native-data-platform',
         repoLabel: 'iamoceans/ai-native-data-platform',
+      },
+      {
+        category: 'Antigravity Plugin',
+        meta: 'MCP Apps · v1.0.0',
+        icon: 'prism',
+        title: 'Prism · Generative UI Plugin',
+        description: 'A standalone Generative UI plugin for Google Antigravity built on MCP Apps (SEP-1865), rendering interactive charts, tables, math, and widgets inline with a side-pane Studio.',
+        highlights: [
+          'Renders KPI cards, sortable/filterable tables, 13 ECharts presets, draggable math plots, Mermaid diagrams, KaTeX math, Gantt timelines, and self-grading quizzes.',
+          'Pairs inline conversation rendering with a side-pane Studio for pinning cards, recalling history, and previewing 10 built-in bilingual templates.',
+          'Offline-bundles ECharts, Mermaid, and KaTeX inside self-contained ui://prism resources for strict CSP safety, running zero-dependency across Windows, macOS, and Linux.',
+        ],
+        tech: ['TypeScript', 'React', 'MCP Apps', 'ECharts', 'Mermaid', 'KaTeX'],
+        cta: 'View on GitHub',
+        href: 'https://github.com/iamoceans/agy-prism',
+        repoUrl: 'https://github.com/iamoceans/agy-prism',
+        repoLabel: 'iamoceans/agy-prism',
       },
       {
         category: 'Browser Extension',
